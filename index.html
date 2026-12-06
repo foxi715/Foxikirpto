@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foksikirpto | Canlı Kripto Takip</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0c0f14; color: #f1f5f9; padding: 20px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid #1e293b; margin-bottom: 24px; }
+    h1 { font-size: 1.4rem; color: #f59e0b; }
+    .tag { font-size: 0.8rem; background: rgba(245, 158, 11, 0.15); color: #fbbf24; padding: 4px 10px; border-radius: 999px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .box { background: #131822; border: 1px solid #1e293b; border-radius: 14px; padding: 20px; }
+    h2 { font-size: 1.05rem; margin-bottom: 14px; }
+    label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 6px; }
+    input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #263244; background: #0c0f14; color: #f8fafc; font-size: 1rem; margin-bottom: 14px; }
+    .out { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 10px; padding: 14px; text-align: center; }
+    .out strong { display: block; font-size: 1.35rem; color: #34d399; margin-top: 4px; }
+    .out span { font-size: 0.85rem; color: #94a3b8; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid #1e293b; font-size: 0.92rem; }
+    th { color: #94a3b8; font-size: 0.78rem; font-weight: 500; }
+    .sym { color: #94a3b8; font-size: 0.75rem; margin-left: 4px; }
+    .up { color: #34d399; }
+    .down { color: #f87171; }
+    .note { margin-top: 10px; font-size: 0.78rem; color: #64748b; text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🦊 Foksikirpto</h1>
+      <div class="tag">Canlı Kripto</div>
+    </header>
+
+    <div class="grid">
+      <div class="box">
+        <h2>💱 Kripto Hesaplayıcı</h2>
+        <label for="qty">Miktar</label>
+        <input type="number" id="qty" value="1" min="0" step="any" />
+
+        <label for="coin">Coin</label>
+        <select id="coin">
+          <option value="bitcoin">Bitcoin (BTC)</option>
+          <option value="ethereum">Ethereum (ETH)</option>
+          <option value="solana">Solana (SOL)</option>
+          <option value="ripple">XRP (XRP)</option>
+          <option value="dogecoin">Dogecoin (DOGE)</option>
+        </select>
+
+        <div class="out">
+          <span>Tahmini Değer</span>
+          <strong id="tryOut">Yükleniyor...</strong>
+          <span id="usdOut"></span>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>📈 Piyasa Özeti</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Coin</th>
+              <th>USD</th>
+              <th>TRY</th>
+              <th>24s</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr><td colspan="4" style="text-align:center;color:#94a3b8;">Fiyatlar çekiliyor...</td></tr>
+          </tbody>
+        </table>
+        <div class="note" id="updated">CoinGecko verisi • Her 60 sn güncellenir</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COINS = [
+      { id: "bitcoin", name: "Bitcoin", sym: "BTC" },
+      { id: "ethereum", name: "Ethereum", sym: "ETH" },
+      { id: "solana", name: "Solana", sym: "SOL" },
+      { id: "ripple", name: "XRP", sym: "XRP" },
+      { id: "dogecoin", name: "Dogecoin", sym: "DOGE" }
+    ];
+
+    let prices = {};
+
+    async function loadPrices() {
+      try {
+        const ids = COINS.map(c => c.id).join(",");
+        const res = await fetch(`
