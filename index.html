@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FOXI | Crypto Exchange</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#f5f6ff;font-family:Arial,sans-serif}
+header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #263047}
+.logo{font-size:28px;font-weight:900;color:#9b86ff}
+main{max-width:1150px;margin:auto;padding:22px}
+.card{background:#131d30;border:1px solid #27344c;border-radius:17px;padding:20px;margin-bottom:18px}
+h2{font-size:18px;margin-top:0}
+.muted{color:#91a0b8;font-size:13px}
+.balance{font-size:35px;font-weight:bold;color:#a18cff;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#0c1423;padding:15px;border-radius:12px}
+.stat b{display:block;font-size:19px;margin-top:8px}
+input,select{width:100%;padding:13px;margin:8px 0;background:#0b1423;border:1px solid #34415b;border-radius:9px;color:white}
+button{padding:12px;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
+.buy{background:#13bd8b;color:#061d17}
+.sell{background:#e44d70;color:white}
+.purple{background:#806bff;color:white}
+.coin{display:flex;justify-content:space-between;align-items:center;padding:15px 4px;border-bottom:1px solid #28334a}
+.coin:last-child{border:0}
+.coin strong{display:block}
+.green{color:#25d69a}.red{color:#ff657a}
+.actions{display:flex;gap:9px}
+.actions button{flex:1}
+.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}
+.tabs button{background:#18243a;color:white;white-space:nowrap}
+.tabs button.active{background:#806bff}
+.hidden{display:none}
+.notice{color:#e6ce8b;font-size:12px;line-height:1.5}
+@media(max-width:600px){main{padding:12px}.grid{grid-template-columns:1fr 1fr}.balance{font-size:28px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🦊 FOXI</div>
+<span class="muted">CRYPTO EXCHANGE</span>
+</header>
+
+<main>
+
+<div class="card">
+<div class="muted">TOPLAM PORTFÖY DEĞERİ</div>
+<div class="balance" id="total">$100,000.00</div>
+<div id="profit" class="green">+$0.00</div>
+<p class="muted">Sanal yatırım hesabı · USDT</p>
+</div>
+
+<div class="grid">
+<div class="stat"><span class="muted">Kullanılabilir bakiye</span><b id="cash">$100,000</b></div>
+<div class="stat"><span class="muted">Coin sayısı</span><b id="coinCount">0</b></div>
+<div class="stat"><span class="muted">Toplam kâr/zarar</span><b id="pnl">$0</b></div>
+</div>
+
+<div class="tabs">
+<button class="active" onclick="tab('market',this)">Piyasalar</button>
+<button onclick="tab('trade',this)">Al / Sat</button>
+<button onclick="tab('portfolio',this)">Portföy</button>
+<button onclick="tab('history',this)">Geçmiş</button>
+<button onclick="tab('leaderboard',this)">Liderlik</button>
+</div>
+
+<section id="market" class="card">
+<h2>Kripto piyasası</h2>
+<input id="search" placeholder="Coin ara..." oninput="renderMarket()">
+<div id="marketList">Fiyatlar yükleniyor...</div>
+</section>
+
+<section id="trade" class="card hidden">
+<h2>İşlem paneli</h2>
+<label class="muted">Kripto seç</label>
+<select id="selectedCoin"></select>
+<label class="muted">İşlem miktarı (USDT)</label>
+<input type="number" id="amount" placeholder="Örn: 500" min="0.01">
+<div class="actions">
+<button class="buy" onclick="executeTrade('buy')">SATIN AL</button>
+<button class="sell" onclick="executeTrade('sell')">SAT</button>
+</div>
+<p id="message" class="muted"></p>
+<p class="notice">İşlemler yalnızca sanal bakiyeyi etkiler.</p>
+</section>
+
+<section id="portfolio" class="card hidden">
+<h2>Portföyüm</h2>
+<div id="portfolioList"></div>
+</section>
+
+<section id="history" class="card hidden">
+<h2>İşlem geçmişi</h2>
+<div id="historyList"></div>
+</section>
+
+<section id="leaderboard" class="card hidden">
+<h2>Liderlik tablosu</h2>
+<div id="ranking"></div>
+<p class="muted">Diğer kullanıcılar örnek hesaplardır.</p>
+</section>
+
+<div class="card">
+<h2>FOXI hakkında</h2>
+<p class="muted">FOXI, kripto piyasalarını takip etmek ve sanal yatırım işlemlerini öğrenmek için oluşturulmuş bir demo platformudur.</p>
+<p class="notice">Gerçek para yatırma, çekme veya gerçek emir gönderme özelliği yoktur. Yatırım tavsiyesi değildir.</p>
+</div>
+</main>
+
+<script>
+const coins={
+bitcoin:{name:"Bitcoin",symbol:"BTC",icon:"₿"},
+ethereum:{name:"Ethereum",symbol:"ETH",icon:"◆"},
+solana:{name:"Solana",symbol:"SOL",icon:"◎"},
+binancecoin:{name:"BNB",symbol:"BNB",icon:"◆"},
+ripple:{name:"XRP",symbol:"XRP",icon:"✕"},
+dogecoin:{name:"Dogecoin",symbol:"DOGE",icon:"Ð"}
+};
+
+let prices={bitcoin:68000,ethereum:3500,solana:145,binancecoin:620,ripple:.62,dogecoin:.15};
+let changes={};
+let state;
+
+function fresh(){
+return {cash:100000,holdings:{},history:[]};
+}
+
+try{
+state=JSON.parse(localStorage.getItem("foxiState"))||fresh();
+}catch(e){state=fresh()}
+
+function save(){
+localStorage.setItem("foxiState",JSON.stringify(state));
+}
+
+function money(n){
+return "$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function holdingValue(id){
+return (state.holdings[id]||0)*prices[id];
+}
+
+function portfolioValue(){
+return Object.keys(coins).reduce((s,id)=>s+holdingValue(id),0);
+}
+
+function total(){
+return state.cash+portfolioValue();
+}
+
+function update(){
+let value=total();
+let pnl=value-100000;
+
+document.getElementById("total").textContent=money(value);
+document.getElementById("cash").textContent=money(state.cash);
+document.getElementById("pnl").textContent=money(pnl);
+document.getElementById("profit").textContent=(pnl>=0?"+":"")+money(pnl);
+document.getElementById("profit").className=pnl>=0?"green":"red";
+
+document.getElementById("coinCount").textContent=
+Object.values(state.holdings).filter(x=>x>0).length;
+
+renderPortfolio();
+renderHistory();
+renderRanking();
+}
+
+function renderMarket(){
+let q=(document.getElementById("search")?.value||"").toLowerCase();
+let html="";
+
+Object.keys(coins).forEach(id=>{
+let c=coins[id];
+if(!(c.name+" "+c.symbol).toLowerCase().includes(q))return;
+
+let change=changes[id]||0;
+html+=`
+<div class="coin">
+<div><strong>${c.icon} ${c.name}</strong>
+<span class="muted">${c.symbol}</span></div>
+<div style="text-align:right">
+<strong>${money(prices[id])}</strong>
+<span class="${change>=0?'green':'red'}">${change>=0?'+':''}${change.toFixed(2)}%</span>
+</div>
+</div>`;
+});
+
+document.getElementById("marketList").innerHTML=html||"Coin bulunamadı.";
+}
+
+function renderPortfolio(){
+let html="";
+Object.keys(coins).forEach(id=>{
+let qty=state.holdings[id]||0;
+if(qty<=0)return;
+html+=`
+<div class="coin">
+<div><strong>${coins[id].name}</strong>
+<span class="muted">${qty.toFixed(6)} ${coins[id].symbol}</span></div>
+<strong>${money(holdingValue(id))}</strong>
+</div>`;
+});
+document.getElementById("portfolioList").innerHTML=
+html||'<p class="muted">Henüz coin satın almadın.</p>';
+}
+
+function renderHistory(){
+document.getElementById("historyList").innerHTML=
+state.history.length?state.history.map(x=>`
+<div class="coin">
+<div><strong class="${x.side==='ALIM'?'green':'red'}">${x.side}</strong>
+<span>${x.name}</span><br>
+<span class="muted">${x.date}</span></div>
+<div style="text-align:right">
+<strong>${money(x.usd)}</strong>
+<span class="muted">${x.qty.toFixed(6)} ${x.symbol}</span>
+</div>
+</div>`).join(""):'<p class="muted">Henüz işlem yok.</p>';
+}
+
+function renderRanking(){
+let pnl=(total()/100000-1)*100;
+let rows=[
+{name:"DemoTrader",score:12.5},
+{name:"CryptoFox",score:8.2},
+{name:"MoonCoin",score:4.3},
+{name:"Sen",score:pnl}
+].sort((a,b)=>b.score-a.score);
+
+document.getElementById("ranking").innerHTML=rows.map((x,i)=>`
+<div class="coin"><strong>${i+1}. ${x.name}</strong>
+<b class="${x.score>=0?'green':'red'}">${x.score.toFixed(2)}%</b></div>`).join("");
+}
+
+function executeTrade(side){
+let id=document.getElementById("selectedCoin").value;
+let usd=Number(document.getElementById("amount").value);
+let price=prices[id];
+let msg=document.getElementById("message");
+
+if(!Number.isFinite(usd)||usd<=0){
+msg.textContent="Geçerli bir miktar gir.";
+return;
+}
+if(!price||!Number.isFinite(price)){
+msg.textContent="Coin fiyatı henüz hazır değil.";
+return;
+}
+
+let qty=usd/price;
+let owned=state.holdings[id]||0;
+
+if(side==="buy"){
+if(usd>state.cash){
+msg.textContent="Yetersiz USDT bakiyesi.";
+return;
+}
+state.cash-=usd;
+state.holdings[id]=owned+qty;
+}else{
+if(qty>owned){
+msg.textContent="Satmak için yeterli coin bulunmuyor.";
+return;
+}
+state.holdings[id]=owned-qty;
+state.cash+=usd;
+}
+
+state.history.unshift({
+side:side==="buy"?"ALIM":"SATIŞ",
+name:coins[id].name,
+symbol:coins[id].symbol,
+usd:usd,
+qty:qty,
+date:new Date().toLocaleString("tr-TR")
+});
+
+save();
+update();
+msg.textContent="İşlem başarılı! Sanal bakiyen güncellendi.";
+document.getElementById("amount").value="";
+}
+
+async function loadPrices(){
+try{
+let url="https://api.coingecko.com/api/v3/simple/price?ids="+
+Object.keys(coins).join(",")+"&vs_currencies=usd&include_24hr_change=true";
+let response=await fetch(url);
+if(!response.ok)throw Error("Fiyat servisi yanıt vermedi");
+let data=await response.json();
+
+Object.keys(coins).forEach(id=>{
+if(data[id]?.usd){
+prices[id]=data[id].usd;
+changes[id]=data[id].usd_24h_change||0;
+}
+});
+}catch(e){
+console.log("Fiyat servisi geçici olarak kullanılamıyor.");
+}
+renderMarket();
+update();
+}
+
+function tab(id,button){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+}
+
+document.getElementById("selectedCoin").innerHTML=
+Object.keys(coins).map(id=>
+`<option value="${id}">${coins[id].name} (${coins[id].symbol})</option>`
+).join("");
+
+renderMarket();
+update();
+loadPrices();
+setInterval(loadPrices,60000);
+</script>
+</body>
+</html>
