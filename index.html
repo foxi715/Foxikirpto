@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foxi | Yeni Nesil Kripto Para Borsası</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            foxi: {
+              bg: '#0b0e11',
+              panel: '#12161c',
+              card: '#181d25',
+              hover: '#1e2329',
+              border: '#242933',
+              orange: '#ff6b00',
+              amber: '#ff9500',
+              green: '#0ecb81',
+              greenBg: 'rgba(14, 203, 129, 0.14)',
+              red: '#f6465d',
+              redBg: 'rgba(246, 70, 93, 0.14)',
+              text: '#eaecef',
+              muted: '#848e9c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Özel Kaydırma Çubukları ve Genel Stil İyileştirmeleri */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #0b0e11;
+      color: #eaecef;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e11;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b3139;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #474d57;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .live-dot {
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+    /* Input oklarını gizle */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-foxi-bg text-foxi-text selection:bg-foxi-orange selection:text-white">
+
+  <!-- ÜST NAVİGASYON ÇUBUĞU (HEADER) -->
+  <header class="sticky top-0 z-40 bg-foxi-panel/95 backdrop-blur-md border-b border-foxi-border px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+    <!-- Sol: Logo & Menü -->
+    <div class="flex items-center gap-5">
+      <a href="#" onclick="resetView(event)" class="flex items-center gap-2.5 group">
+        <!-- Stilize Tilki (Foxi) SVG Logosu -->
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-foxi-orange to-foxi-amber p-1.5 shadow-lg shadow-foxi-orange/20 group-hover:scale-105 transition-transform flex items-center justify-center">
+          <svg viewBox="0 0 64 64" fill="none" class="w-full h-full">
+            <path d="M10 10L24 22L32 18L40 22L54 10L50 34L32 54L14 34L10 10Z" fill="#0B0E11"/>
+            <path d="M12 13L23 23L16 33L12 13Z" fill="#FF8C00"/>
+            <path d="M52 13L41 23L48 33L52 13Z" fill="#FF8C00"/>
+            <path d="M16 33L32 51L48 33L41 23L32 27L23 23L16 33Z" fill="#FFFFFF"/>
+            <path d="M27 44L32 51L37 44H27Z" fill="#0B0E11"/>
+            <circle cx="24" cy="31" r="2.2" fill="#0B0E11"/>
+            <circle cx="40" cy="31" r="2.2" fill="#0B0E11"/>
+          </svg>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-orange-100 to-foxi-amber bg-clip-text text-transparent">FOXI</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-foxi-orange/15 text-foxi-orange border border-foxi-orange/30">PRO</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+        <button onclick="switchBottomTab('orders')" class="px-3 py-1.5 rounded-lg text-white bg-foxi-hover/70 transition">Spot İşlemler</button>
+        <button onclick="scrollToSection('markets-panel')" class="px-3 py-1.5 rounded-lg text-foxi-muted hover:text-white hover:bg-foxi-hover transition">Piyasalar</button>
+        <button onclick="openWalletTab()" class="px-3 py-1.5 rounded-lg text-foxi-muted hover:text-white hover:bg-foxi-hover transition">Cüzdan</button>
+        <button onclick="claimFaucetBonus()" class="px-3 py-1.5 rounded-lg text-foxi-amber hover:bg-foxi-amber/10 transition flex items-center gap-1.5">
+          <span>🎁 Demo Bonus</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sağ: Canlı API Durumu & Kullanıcı Kontrolleri -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Canlı Veri Göstergesi -->
+      <div id="api-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-foxi-card border border-foxi-border text-xs text-foxi-muted" title="Piyasa Veri Kaynağı">
+        <span id="api-status-dot" class="w-2 h-2 rounded-full bg-foxi-green live-dot"></span>
+        <span id="api-status-text">Canlı Akış</span>
+      </div>
+
+      <!-- Misafir Görünümü (Giriş Yapılmamışsa) -->
+      <div id="guest-controls" class="flex items-center gap-2">
+        <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-foxi-text hover:bg-foxi-hover border border-foxi-border transition">
+          Giriş Yap
+        </button>
+        <button onclick="openAuthModal('register')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-foxi-orange to-foxi-amber hover:brightness-110 shadow-md shadow-foxi-orange/20 transition">
+          Kayıt Ol
+        </button>
+      </div>
+
+      <!-- Giriş Yapmış Kullanıcı Görünümü -->
+      <div id="user-controls" class="hidden items-center gap-2 sm:gap-3">
+        <!-- Tahmini Toplam Bakiye -->
+        <button onclick="openWalletTab()" class="hidden sm:flex flex-col items-end px-3 py-1 rounded-lg bg-foxi-card hover:bg-foxi-hover border border-foxi-border transition text-right">
+          <span class="text-[10px] text-foxi-muted leading-none">Tahmini Varlık</span>
+          <span id="header-total-usdt" class="text-xs font-bold font-num text-white mt-0.5">10,000.00 USDT</span>
+        </button>
+
+        <!-- Cüzdan Butonu -->
+        <button onclick="openWalletTab()" class="px-3 py-1.5 rounded-lg bg-foxi-card hover:bg-foxi-hover border border-foxi-border text-xs font-semibold text-foxi-amber flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
+          </svg>
+          <span>Cüzdan</span>
+        </button>
+
+        <!-- Kullanıcı Rozeti -->
+        <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-foxi-card border border-foxi-border">
+          <div id="user-avatar" class="w-6 h-6 rounded-full bg-gradient-to-tr from-foxi-orange to-amber-400 text-foxi-bg font-bold text-xs flex items-center justify-center uppercase">
+            F
+          </div>
+          <span id="header-username" class="text-xs font-semibold text-white max-w-[90px] truncate">Kullanıcı</span>
+        </div>
+
+        <!-- Çıkış Butonu -->
+        <button onclick="logoutUser()" title="Çıkış Yap" class="p-2 rounded-lg bg-foxi-card hover:bg-foxi-red/20 text-foxi-muted hover:text-foxi-red border border-foxi-border transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SEÇİLİ PARİTE ÜST BİLGİ BANDI (TICKER BAR) -->
+  <section class="bg-foxi-panel border-b border-foxi-border px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-4 sm:gap-7">
+      <!-- Parite Adı & İkonu -->
+      <div class="flex items-center gap-3">
+        <div id="ticker-icon" class="w-9 h-9 rounded-full bg-foxi-orange/20 text-foxi-orange font-bold flex items-center justify-center text-sm border border-foxi-orange/30">
+          ₿
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="ticker-pair" class="text-base sm:text-lg font-bold text-white tracking-tight">BTC/USDT</h1>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-foxi-card text-foxi-amber border border-foxi-border">10x</span>
+          </div>
+          <p id="ticker-name" class="text-xs text-foxi-muted">Bitcoin</p>
+        </div>
+      </div>
+
+      <!-- Anlık Fiyat -->
+      <div>
+        <div id="ticker-price" class="text-lg sm:text-xl font-bold font-num text-foxi-green">0.00</div>
+        <div id="ticker-usd-sub" class="text-[11px] font-num text-foxi-muted">$0.00</div>
+      </div>
+
+      <!-- 24s İstatistikler -->
+      <div class="flex items-center gap-5 sm:gap-7 text-xs overflow-x-auto">
+        <div>
+          <span class="block text-foxi-muted text-[11px]">24s Değişim</span>
+          <span id="ticker-change" class="font-num font-semibold text-foxi-green">+0.00%</span>
+        </div>
+        <div>
+          <span class="block text-foxi-muted text-[11px]">24s En Yüksek</span>
+          <span id="ticker-high" class="font-num font-medium text-white">0.00</span>
+        </div>
+        <div>
+          <span class="block text-foxi-muted text-[11px]">24s En Düşük</span>
+          <span id="ticker-low" class="font-num font-medium text-white">0.00</span>
+        </div>
+        <div class="hidden sm:block">
+          <span class="block text-foxi-muted text-[11px]">24s Hacim (USDT)</span>
+          <span id="ticker-volume" class="font-num font-medium text-white">0.00M</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hızlı Kayıt Çağrısı (Sadece Misafirlere Görünür) -->
+    <div id="ticker-promo-banner" class="hidden lg:flex items-center gap-3 bg-gradient-to-r from-foxi-orange/15 to-foxi-amber/10 border border-foxi-orange/30 px-3.5 py-1.5 rounded-xl">
+      <span class="text-xs text-orange-200">🦊 Hemen ücretsiz kayıt ol, <strong class="text-foxi-amber">10,000 USDT</strong> demo bakiye kazan!</span>
+      <button onclick="openAuthModal('register')" class="text-xs font-bold bg-foxi-orange hover:bg-foxi-amber text-white px-2.5 py-1 rounded-lg transition">Başla</button>
+    </div>
+  </section>
+
+  <!-- ANA İŞLEM TERMİNALİ (RESPONSIVE GRID) -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-1.5 p-1.5 max-w-[1920px] w-full mx-auto">
+
+    <!-- SOL PANEL: PİYASALAR LİSTESİ (3 Sütun) -->
+    <aside id="markets-panel" class="lg:col-span-3 xl:col-span-2 bg-foxi-panel rounded-xl border border-foxi-border flex flex-col overflow-hidden min-h-[340px] lg:max-h-[860px]">
+      <div class="p-3 border-b border-foxi-border space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-foxi-muted">Piyasalar (USDT)</h2>
+          <span id="market-count" class="text-[11px] font-num text-foxi-muted">8 Parite</span>
+        </div>
+        <!-- Arama Kutusu -->
+        <div class="relative">
+          <svg class="w-3.5 h-3.5 text-foxi-muted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input id="market-search" type="text" placeholder="Coin ara (BTC, SOL...)" oninput="renderMarketsList()"
+            class="w-full bg-foxi-card border border-foxi-border focus:border-foxi-orange rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-foxi-muted outline-none transition" />
+        </div>
+        <!-- Filtre Sekmeleri -->
+        <div class="flex items-center gap-1 text-[11px] font-semibold">
+          <button onclick="setMarketFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md bg-foxi-orange/20 text-foxi-orange transition">Tümü</button>
+          <button onclick="setMarketFilter('fav')" id="filter-fav" class="px-2.5 py-1 rounded-md text-foxi-muted hover:text-white transition">★ Favoriler</button>
+          <button onclick="setMarketFilter('gainers')" id="filter-gainers" class="px-2.5 py-1 rounded-md text-foxi-muted hover:text-white transition">Yükselenler</button>
+        </div>
+      </div>
+
+      <!-- Tablo Başlıkları -->
+      <div class="grid grid-cols-12 px-3 py-1.5 text-[11px] text-foxi-muted border-b border-foxi-border/60">
+        <div class="col-span-5">Parite</div>
+        <div class="col-span-4 text-right">Fiyat</div>
+        <div class="col-span-3 text-right">24s %</div>
+      </div>
+
+      <!-- Coin Listesi -->
+      <div id="markets-list" class="flex-1 overflow-y-auto divide-y divide-foxi-border/30">
+        <!-- JS ile doldurulur -->
+      </div>
+    </aside>
+
+    <!-- ORTA PANEL: GRAFİK + EMİRLER & CÜZDAN (6 Sütun) -->
+    <div class="lg:col-span-6 xl:col-span-6 flex flex-col gap-1.5">
+      <!-- Üst Kısım: Etkileşimli Fiyat Grafiği -->
+      <div class="bg-foxi-panel rounded-xl border border-foxi-border p-3 flex flex-col">
+        <!-- Grafik Kontrol Çubuğu -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2 border-b border-foxi-border/70">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-foxi-muted mr-1">Zaman:</span>
+            <button onclick="setTimeframe('15D')" data-tf="15D" class="tf-btn px-2 py-1 rounded text-xs font-semibold bg-foxi-orange text-white">15D</button>
+            <button onclick="setTimeframe('1S')" data-tf="1S" class="tf-btn px-2 py-1 rounded text-xs font-semibold text-foxi-muted hover:text-white hover:bg-foxi-card">1S</button>
+            <button onclick="setTimeframe('4S')" data-tf="4S" class="tf-btn px-2 py-1 rounded text-xs font-semibold text-foxi-muted hover:text-white hover:bg-foxi-card">4S</button>
+            <button onclick="setTimeframe('1G')" data-tf="1G" class="tf-btn px-2 py-1 rounded text-xs font-semibold text-foxi-muted hover:text-white hover:bg-foxi-card">1G</button>
+          </div>
+
+          <!-- OHLCV Bilgi Bandı -->
+          <div id="chart-ohlc" class="flex flex-wrap items-center gap-3 text-[11px] font-num text-foxi-muted">
+            <span>A: <strong id="ohlc-o" class="text-white">0.00</strong></span>
+            <span>Y: <strong id="ohlc-h" class="text-foxi-green">0.00</strong></span>
+            <span>D: <strong id="ohlc-l" class="text-foxi-red">0.00</strong></span>
+            <span>K: <strong id="ohlc-c" class="text-white">0.00</strong></span>
+          </div>
+
+          <!-- Grafik Tipi Seçici -->
+          <div class="flex items-center gap-1 bg-foxi-card p-0.5 rounded-lg border border-foxi-border">
+            <button onclick="setChartType('candle')" id="btn-chart-candle" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-foxi-hover text-foxi-amber transition">Mum</button>
+            <button onclick="setChartType('line')" id="btn-chart-line" class="px-2 py-1 rounded-md text-[11px] font-semibold text-foxi-muted hover:text-white transition">Alan</button>
+          </div>
+        </div>
+
+        <!-- Canvas Grafik Alanı -->
+        <div id="chart-container" class="relative w-full h-[290px] sm:h-[340px] select-none">
+          <canvas id="price-chart" class="w-full h-full block cursor-crosshair"></canvas>
+        </div>
+      </div>
+
+      <!-- Alt Kısım: Açık Emirler, İşlem Geçmişi & Cüzdan -->
+      <div id="bottom-portfolio-panel" class="bg-foxi-panel rounded-xl border border-foxi-border flex-1 flex flex-col min-h-[280px]">
+        <!-- Sekme Başlıkları -->
+        <div class="flex items-center justify-between border-b border-foxi-border px-3 pt-2 overflow-x-auto">
+          <div class="flex items-center gap-4 text-xs sm:text-sm font-semibold whitespace-nowrap">
+            <button onclick="switchBottomTab('orders')" id="tab-btn-orders" class="pb-2.5 border-b-2 border-foxi-orange text-white transition">
+              Açık Emirler (<span id="open-orders-count">0</span>)
+            </button>
+            <button onclick="switchBottomTab('history')" id="tab-btn-history" class="pb-2.5 border-b-2 border-transparent text-foxi-muted hover:text-white transition">
+              İşlem Geçmişi (<span id="history-count">0</span>)
+            </button>
+            <button onclick="switchBottomTab('wallet')" id="tab-btn-wallet" class="pb-2.5 border-b-2 border-transparent text-foxi-muted hover:text-white transition">
+              Cüzdanım / Varlıklar
+            </button>
+          </div>
+
+          <button onclick="claimFaucetBonus()" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 mb-1.5 rounded-lg bg-foxi-amber/15 text-foxi-amber hover:bg-foxi-amber/25 border border-foxi-amber/30 transition">
+            +1,000 USDT Demo Ekle
+          </button>
+        </div>
+
+        <!-- Sekme İçerikleri -->
+        <div class="p-3 flex-1 overflow-x-auto">
+          <!-- 1. Açık Emirler -->
+          <div id="tab-content-orders" class="h-full">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="text-foxi-muted border-b border-foxi-border/60">
+                  <th class="pb-2 font-medium">Tarih</th>
+                  <th class="pb-2 font-medium">Parite</th>
+                  <th class="pb-2 font-medium">Tip</th>
+                  <th class="pb-2 font-medium">Yön</th>
+                  <th class="pb-2 font-medium text-right">Fiyat</th>
+                  <th class="pb-2 font-medium text-right">Miktar</th>
+                  <th class="pb-2 font-medium text-right">Toplam (USDT)</th>
+                  <th class="pb-2 font-medium text-right">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="open-orders-tbody" class="divide-y divide-foxi-border/40 font-num">
+                <!-- JS ile doldurulur -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 2. İşlem Geçmişi -->
+          <div id="tab-content-history" class="hidden h-full">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="text-foxi-muted border-b border-foxi-border/60">
+                  <th class="pb-2 font-medium">Tarih</th>
+                  <th class="pb-2 font-medium">Parite</th>
+                  <th class="pb-2 font-medium">Tip</th>
+                  <th class="pb-2 font-medium">Yön</th>
+                  <th class="pb-2 font-medium text-right">Gerçekleşen Fiyat</th>
+                  <th class="pb-2 font-medium text-right">Miktar</th>
+                  <th class="pb-2 font-medium text-right">Toplam (USDT)</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-foxi-border/40 font-num">
+                <!-- JS ile doldurulur -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 3. Cüzdan / Varlıklar -->
+          <div id="tab-content-wallet" class="hidden h-full space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-foxi-card p-3 rounded-xl border border-foxi-border">
+              <div>
+                <span class="text-xs text-foxi-muted">Toplam Portföy Değeri</span>
+                <div id="wallet-total-value" class="text-lg font-bold font-num text-white">0.00 USDT</div>
+              </div>
+              <button onclick="claimFaucetBonus()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-foxi-orange to-foxi-amber text-white text-xs font-bold hover:brightness-110 transition">
+                +1,000 USDT Test Bakiyesi Al
+              </button>
+            </div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="text-foxi-muted border-b border-foxi-border/60">
+                  <th class="pb-2 font-medium">Varlık</th>
+                  <th class="pb-2 font-medium text-right">Kullanılabilir Bakiye</th>
+                  <th class="pb-2 font-medium text-right">Emirde Kilitli</th>
+                  <th class="pb-2 font-medium text-right">USDT Değeri</th>
+                </tr>
+              </thead>
+              <tbody id="wallet-tbody" class="divide-y divide-foxi-border/40 font-num">
+                <!-- JS ile doldurulur -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAĞ PANEL 1: EMİR DEFTERİ & SON İŞLEMLER (2 Sütun) -->
+    <section class="lg:col-span-3 xl:col-span-2 bg-foxi-panel rounded-xl border border-foxi-border flex flex-col overflow-hidden min-h-[420px] lg:max-h-[860px]">
+      <!-- Emir Defteri Başlığı -->
+      <div class="px-3 py-2.5 border-b border-foxi-border flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-foxi-muted">Emir Defteri</h2>
+        <span class="text-[10px] text-foxi-muted">Fiyata tıkla</span>
+      </div>
+
+      <!-- Sütun Başlıkları -->
+      <div class="grid grid-cols-3 px-3 py-1.5 text-[11px] text-foxi-muted">
+        <div>Fiyat (USDT)</div>
+        <div class="text-right" id="ob-amount-header">Miktar (BTC)</div>
+        <div class="text-right">Toplam</div>
+      </div>
+
+      <!-- Satış Emirleri (Asks - Kırmızı) -->
+      <div id="orderbook-asks" class="flex flex-col justify-end px-1.5 space-y-0.5 text-[11px] font-num">
+        <!-- JS ile doldurulur -->
+      </div>
+
+      <!-- Ortadaki Anlık Fiyat & Spread Göstergesi -->
+      <div class="my-1.5 px-3 py-2 bg-foxi-card/80 border-y border-foxi-border flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span id="ob-mid-price" class="text-sm font-bold font-num text-foxi-green">0.00</span>
+          <span id="ob-price-arrow" class="text-xs text-foxi-green">↑</span>
+        </div>
+        <span id="ob-spread" class="text-[10px] font-num text-foxi-muted">Spread: 0.01%</span>
+      </div>
+
+      <!-- Alış Emirleri (Bids - Yeşil) -->
+      <div id="orderbook-bids" class="flex flex-col px-1.5 space-y-0.5 text-[11px] font-num">
+        <!-- JS ile doldurulur -->
+      </div>
+
+      <!-- Son Piyasa İşlemleri -->
+      <div class="mt-2 pt-2 border-t border-foxi-border flex-1 flex flex-col overflow-hidden">
+        <div class="px-3 pb-1.5 flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-foxi-muted">Son İşlemler</h3>
+          <span class="w-1.5 h-1.5 rounded-full bg-foxi-green live-dot"></span>
+        </div>
+        <div class="grid grid-cols-3 px-3 py-1 text-[10px] text-foxi-muted">
+          <div>Fiyat</div>
+          <div class="text-right">Miktar</div>
+          <div class="text-right">Saat</div>
+        </div>
+        <div id="recent-trades-list" class="flex-1 overflow-y-auto px-3 space-y-1 text-[11px] font-num pb-2">
+          <!-- JS ile doldurulur -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SAĞ PANEL 2: AL / SAT EMİR PANELİ (2 Sütun) -->
+    <aside class="lg:col-span-12 xl:col-span-2 bg-foxi-panel rounded-xl border border-foxi-border p-3.5 flex flex-col justify-between">
+      <div class="space-y-3.5">
+        <!-- Al / Sat Sekmeleri -->
+        <div class="grid grid-cols-2 gap-1.5 bg-foxi-card p-1 rounded-xl border border-foxi-border">
+          <button id="side-buy-btn" onclick="setTradeSide('buy')" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-foxi-green text-foxi-bg shadow-md transition">
+            Al
+          </button>
+          <button id="side-sell-btn" onclick="setTradeSide('sell')" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-foxi-muted hover:text-white transition">
+            Sat
+          </button>
+        </div>
+
+        <!-- Emir Tipi: Limit / Piyasa -->
+        <div class="flex items-center gap-4 border-b border-foxi-border pb-2 text-xs font-semibold">
+          <button id="type-limit-btn" onclick="setOrderType('limit')" class="text-foxi-orange border-b-2 border-foxi-orange pb-1.5 -mb-2.5 transition">
+            Limit
+          </button>
+          <button id="type-market-btn" onclick="setOrderType('market')" class="text-foxi-muted hover:text-white pb-1.5 -mb-2.5 transition">
+            Piyasa
+          </button>
+        </div>
+
+        <!-- Kullanılabilir Bakiye Bilgisi -->
+        <div class="flex items-center justify-between text-xs pt-1">
+          <span class="text-foxi-muted">Kullanılabilir</span>
+          <span id="trade-available-balance" class="font-num font-semibold text-white">0.00 USDT</span>
+        </div>
+
+        <!-- Fiyat Girişi -->
+        <div class="space-y-1">
+          <label class="text-[11px] text-foxi-muted flex justify-between">
+            <span>Fiyat</span>
+            <span>USDT</span>
+          </label>
+          <div class="relative flex items-center bg-foxi-card border border-foxi-border focus-within:border-foxi-orange rounded-xl px-3 py-2 transition">
+            <input id="order-price-input" type="number" step="any" placeholder="0.00" oninput="onOrderInputChange('price')"
+              class="w-full bg-transparent text-right font-num text-sm text-white outline-none pr-12" />
+            <span class="absolute right-3 text-xs font-semibold text-foxi-muted">USDT</span>
+          </div>
+        </div>
+
+        <!-- Miktar Girişi -->
+        <div class="space-y-1">
+          <label class="text-[11px] text-foxi-muted flex justify-between">
+            <span>Miktar</span>
+            <span id="trade-coin-symbol">BTC</span>
+          </label>
+          <div class="relative flex items-center bg-foxi-card border border-foxi-border focus-within:border-foxi-orange rounded-xl px-3 py-2 transition">
+            <input id="order-amount-input" type="number" step="any" placeholder="0.0000" oninput="onOrderInputChange('amount')"
+              class="w-full bg-transparent text-right font-num text-sm text-white outline-none pr-12" />
+            <span id="input-coin-badge" class="absolute right-3 text-xs font-semibold text-foxi-muted">BTC</span>
+          </div>
+        </div>
+
+        <!-- Hızlı Yüzde Butonları -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" onclick="applyPercentage(0.25)" class="py-1 rounded-lg bg-foxi-card hover:bg-foxi-hover border border-foxi-border text-[11px] font-num text-foxi-muted hover:text-white transition">25%</button>
+          <button type="button" onclick="applyPercentage(0.50)" class="py-1 rounded-lg bg-foxi-card hover:bg-foxi-hover border border-foxi-border text-[11px] font-num text-foxi-muted hover:text-white transition">50%</button>
+          <button type="button" onclick="applyPercentage(0.75)" class="py-1 rounded-lg bg-foxi-card hover:bg-foxi-hover border border-foxi-border text-[11px] font-num text-foxi-muted hover:text-white transition">75%</button>
+          <button type="button" onclick="applyPercentage(1.00)" class="py-1 rounded-lg bg-foxi-card hover:bg-foxi-hover border border-foxi-border text-[11px] font-num text-foxi-muted hover:text-white transition">100%</button>
+        </div>
+
+        <!-- Toplam Tutar -->
+        <div class="space-y-1">
+          <label class="text-[11px] text-foxi-muted">Toplam Tutar</label>
+          <div class="relative flex items-center bg-foxi-card border border-foxi-border focus-within:border-foxi-orange rounded-xl px-3 py-2 transition">
+            <input id="order-total-input" type="number" step="any" placeholder="0.00" oninput="onOrderInputChange('total')"
+              class="w-full bg-transparent text-right font-num text-sm text-white outline-none pr-12" />
+            <span class="absolute right-3 text-xs font-semibold text-foxi-muted">USDT</span>
+          </div>
+        </div>
+
+        <!-- Komisyon Bilgisi -->
+        <div class="flex items-center justify-between text-[11px] text-foxi-muted pt-1">
+          <span>İşlem Ücreti (%0.1)</span>
+          <span id="order-fee-preview" class="font-num">0.00 USDT</span>
+        </div>
+
+        <!-- Emir Gönder Butonu -->
+        <button id="submit-order-btn" onclick="handleOrderSubmit()"
+          class="w-full py-3 rounded-xl font-bold text-sm text-foxi-bg bg-foxi-green hover:brightness-110 shadow-lg shadow-foxi-green/20 transition active:scale-[0.99]">
+          BTC Al
+        </button>
+      </div>
+
+      <!-- Alt Bilgi Kartı -->
+      <div class="mt-4 pt-3 border-t border-foxi-border/70 text-[11px] text-foxi-muted space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span>Spot Motoru</span>
+          <span class="text-foxi-green font-semibold">Aktif (0ms)</span>
+        </div>
+        <p class="leading-relaxed text-[10px]">
+          Limit emirleriniz fiyat hedefe ulaştığında otomatik eşleşir. Tüm bakiyeler tarayıcınızda güvenle saklanır.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- KAYIT OL / GİRİŞ YAP MODALI -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-foxi-panel border border-foxi-border rounded-2xl max-w-md w-full p-6 shadow-2xl relative animate-fadeIn">
+      <!-- Kapat Butonu -->
+      <button onclick="closeAuthModal()" class="absolute right-4 top-4 text-foxi-muted hover:text-white p-1.5 rounded-lg hover:bg-foxi-card transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Modal Logo & Başlık -->
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-foxi-orange to-foxi-amber flex items-center justify-center font-extrabold text-foxi-bg">
+          🦊
+        </div>
+        <div>
+          <h2 id="auth-modal-title" class="text-lg font-bold text-white">Foxi'ye Hoş Geldiniz</h2>
+          <p id="auth-modal-subtitle" class="text-xs text-foxi-muted">Kayıt olun ve anında 10,000 USDT demo bakiye kazanın.</p>
+        </div>
+      </div>
+
+      <!-- Sekme Geçişi -->
+      <div class="grid grid-cols-2 gap-1 bg-foxi-card p-1 rounded-xl border border-foxi-border mb-5">
+        <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold bg-foxi-orange text-white transition">
+          Kayıt Ol
+        </button>
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold text-foxi-muted hover:text-white transition">
+          Giriş Yap
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+        <div id="field-username">
+          <label class="block text-xs font-medium text-foxi-muted mb-1">Kullanıcı Adı</label>
+          <input id="auth-username" type="text" placeholder="Örn: KriptoTilki"
+            class="w-full bg-foxi-card border border-foxi-border focus:border-foxi-orange rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-foxi-muted mb-1">E-Posta Adresi</label>
+          <input id="auth-email" type="email" required placeholder="ornek@foxi.exchange"
+            class="w-full bg-foxi-card border border-foxi-border focus:border-foxi-orange rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-foxi-muted mb-1">Şifre</label>
+          <input id="auth-password" type="password" required minlength="4" placeholder="En az 4 karakter"
+            class="w-full bg-foxi-card border border-foxi-border focus:border-foxi-orange rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
+        </div>
+
+        <div id="register-bonus-info" class="bg-foxi-orange/10 border border-foxi-orange/30 rounded-xl p-3 flex items-center gap-2.5 text-xs text-orange-200">
+          <span class="text-base">🎁</span>
+          <span>Yeni hesaplara özel <strong>10,000.00 USDT</strong> spot işlem bakiyesi otomatik tanımlanır.</span>
+        </div>
+
+        <button id="auth-submit-btn" type="submit"
+          class="w-full py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-foxi-orange to-foxi-amber hover:brightness-110 shadow-lg shadow-foxi-orange/25 transition">
+          Hesap Oluştur & 10,000 USDT Al
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BİLDİRİM (TOAST) KONTEYNERİ -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- JAVASCRIPT UYGULAMA MANTIĞI -->
+  <script>
+    /**
+     * FOXI KRİPTO BORSASI - ÇEKİRDEK UYGULAMA MOTORU
+     * Tek dosya, sıfır bağımlılık (CoinGecko Public API + Akıllı Simülasyon Yedeği + LocalStorage)
+     */
+
+    // 1. DESTEKLENEN KRİPTO PARİTELERİ VE BAŞLANGIÇ VERİLERİ
+    const COINS_CONFIG = [
+      { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', icon: '₿', color: '#f7931a', price: 94250.00, change24h: 2.84, high24h: 95400.00, low24h: 91200.00, volume24h: 28450000000, decimals: 2 },
+      { id: 'ethereum', symbol: 'ETH', name: 'Ethereum', icon: 'Ξ', color: '#627eea', price: 3380.50, change24h: 1.92, high24h: 3445.00, low24h: 3290.00, volume24h: 14200000000, decimals: 2 },
+      { id: 'solana', symbol: 'SOL', name: 'Solana', icon: '◎', color: '#14f195', price: 214.80, change24h: 5.45, high24h: 221.00, low24h: 201.50, volume24h: 5420000000, decimals: 2 },
+      { id: 'binancecoin', symbol: 'BNB', name: 'BNB Chain', icon: '❖', color: '#f3ba2f', price: 685.40, change24h: -0.65, high24h: 698.00, low24h: 679.20, volume24h: 1850000000, decimals: 2 },
+      { id: 'ripple', symbol: 'XRP', name: 'Ripple', icon: '✕', color: '#00aae4', price: 2.4250, change24h: 6.18, high24h: 2.5100, low24h: 2.2400, volume24h: 6890000000, decimals: 4 },
+      { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', icon: '▲', color: '#e84142', price: 44.65, change24h: -1.42, high24h: 46.20, low24h: 43.80, volume24h: 890000000, decimals: 2 },
+      { id: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin', icon: 'Ð', color: '#c2a633', price: 0.3845, change24h: 4.12, high24h: 0.3990, low24h: 0.3650, volume24h: 3120000000, decimals: 4 },
+      { id: 'cardano', symbol: 'ADA', name: 'Cardano', icon: '₳', color: '#0033ad', price: 1.0850, change24h: -0.88, high24h: 1.1200, low24h: 1.0500, volume24h: 1140000000, decimals: 4 }
+    ];
+
+    // Uygulama Durumu (State)
+    const state = {
+      markets: JSON.parse(JSON.stringify(COINS_CONFIG)),
+      selectedSymbol: 'BTC',
+      favorites: JSON.parse(localStorage.getItem('foxi_favorites') || '["BTC","ETH","SOL"]'),
+      marketFilter: 'all',
+      timeframe: '15D',
+      chartType: 'candle',
+      candlesBySymbol: {},
+      recentTrades: [],
+      tradeSide: 'buy',     // 'buy' | 'sell'
+      orderType: 'limit',   // 'limit' | 'market'
+      currentUser: null,    // Aktif oturum açmış kullanıcı objesi
+      authMode: 'register', // 'register' | 'login'
+      hoverCandleIndex: null
+    };
+
+    // LocalStorage Anahtarları
+    const STORAGE_USERS_KEY = 'foxi_exchange_users_v1';
+    const STORAGE_SESSION_KEY = 'foxi_exchange_session_v1';
+
+    // 2. SAYFA YÜKLENDİĞİNDE BAŞLATMA
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserSession();
+      initHistoricalCandles();
+      generateInitialRecentTrades();
+      selectMarket('BTC', true);
+      renderMarketsList();
+      renderUserPortfolioPanels();
+      setupChartInteractions();
+
+      // Gerçek CoinGecko API'den güncel fiyatları çek
+      fetchLivePricesFromCoinGecko();
+      // Her 30 saniyede bir gerçek API güncellemesi
+      setInterval(fetchLivePricesFromCoinGecko, 30000);
+      // Her 2.2 saniyede bir canlı mikro piyasa tikleri (gerçekçi borsa akışı)
+      setInterval(simulateLiveMarketTick, 2200);
+    });
+
+    // 3. KULLANICI KAYIT, GİRİŞ VE LOCALSTORAGE YÖNETİMİ
+    function getUsersDB() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveUsersDB(db) {
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(db));
+    }
+
+    function saveCurrentUser() {
+      if (!state.currentUser) return;
+      const db = getUsersDB();
+      db[state.currentUser.email] = state.currentUser;
+      saveUsersDB(db);
+      localStorage.setItem(STORAGE_SESSION_KEY, state.currentUser.email);
+      updateHeaderUI();
+      renderUserPortfolioPanels();
+      updateAvailableBalanceDisplay();
+    }
+
+    function loadUserSession() {
+      const email = localStorage.getItem(STORAGE_SESSION_KEY);
+      if (email) {
+        const db = getUsersDB();
+        if (db[email]) {
+          state.currentUser = db[email];
+        }
+      }
+      updateHeaderUI();
+    }
+
+    function openAuthModal(mode = 'register') {
+      switchAuthTab(mode);
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAuthTab(mode) {
+      state.authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('auth-tab-register').className = isReg
+        ? 'py-2 rounded-lg text-xs font-bold bg-foxi-orange text-white transition'
+        : 'py-2 rounded-lg text-xs font-bold text-foxi-muted hover:text-white transition';
+      document.getElementById('auth-tab-login').className = !isReg
+        ? 'py-2 rounded-lg text-xs font-bold bg-foxi-orange text-white transition'
+        : 'py-2 rounded-lg text-xs font-bold text-foxi-muted hover:text-white transition';
+
+      document.getElementById('field-username').style.display = isReg ? 'block' : 'none';
+      document.getElementById('register-bonus-info').style.display = isReg ? 'flex' : 'none';
+      document.getElementById('auth-modal-title').textContent = isReg ? "Foxi'ye Hoş Geldiniz" : 'Hesabınıza Giriş Yapın';
+      document.getElementById('auth-modal-subtitle').textContent = isReg
+        ? 'Kayıt olun ve anında 10,000 USDT demo bakiye kazanın.'
+        : 'Portföyünüze ve açık emirlerinize erişin.';
+      document.getElementById('auth-submit-btn').textContent = isReg
+        ? 'Hesap Oluştur & 10,000 USDT Al'
+        : 'Giriş Yap';
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const username = document.getElementById('auth-username').value.trim();
+      const db = getUsersDB();
+
+      if (state.authMode === 'register') {
+        if (!username || username.length < 2) {
+          showToast('Lütfen en az 2 karakterli bir kullanıcı adı girin.', 'error');
+          return;
+        }
+        if (db[email]) {
+          showToast('Bu e-posta adresi zaten kayıtlı. Lütfen giriş yapın.', 'error');
+          switchAuthTab('login');
+          return;
+        }
+
+        // Yeni Kullanıcı Oluştur + 10,000 USDT Hoş Geldin Bonusu
+        const newUser = {
+          username,
+          email,
+          password,
+          createdAt: new Date().toISOString(),
+          balances: {
+            USDT: 10000.00,
+            BTC: 0,
+            ETH: 0,
+            SOL: 0,
+            BNB: 0,
+            XRP: 0,
+            AVAX: 0,
+            DOGE: 0,
+            ADA: 0
+          },
+          openOrders: [],
+          tradeHistory: []
+        };
+
+        state.currentUser = newUser;
+        saveCurrentUser();
+        closeAuthModal();
+        showToast(`Hoş geldin ${username}! 10,000.00 USDT hesabına tanımlandı.`, 'success');
+      } else {
+        const user = db[email];
+        if (!user || user.password !== password) {
+          showToast('E-posta veya şifre hatalı!', 'error');
+          return;
+        }
+        state.currentUser = user;
+        localStorage.setItem(STORAGE_SESSION_KEY, email);
+        updateHeaderUI();
+        renderUserPortfolioPanels();
+        updateAvailableBalanceDisplay();
+        closeAuthModal();
+        showToast(`Tekrar hoş geldin, ${user.username}!`, 'success');
+      }
+      document.getElementById('auth-form').reset();
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+      updateHeaderUI();
+      renderUserPortfolioPanels();
+      updateAvailableBalanceDisplay();
+      showToast('Hesabınızdan çıkış yapıldı.', 'info');
+    }
+
+    function claimFaucetBonus() {
+      if (!state.currentUser) {
+        openAuthModal('register');
+        showToast('Demo bakiye almak için önce kayıt olun veya giriş yapın.', 'info');
+        return;
+      }
+      state.currentUser.balances.USDT = (state.currentUser.balances.USDT || 0) + 1000;
+      saveCurrentUser();
+      showToast('+1,000.00 USDT demo bakiyesi cüzdanınıza eklendi!', 'success');
+    }
+
+    function updateHeaderUI() {
+      const guestCtrl = document.getElementById('guest-controls');
+      const userCtrl = document.getElementById('user-controls');
+      const promoBanner = document.getElementById('ticker-promo-banner');
+
+      if (state.currentUser) {
+        guestCtrl.classList.add('hidden');
+        userCtrl.classList.remove('hidden');
+        userCtrl.classList.add('flex');
+        if (promoBanner) promoBanner.classList.add('lg:hidden');
+
+        document.getElementById('header-username').textContent = state.currentUser.username;
+        document.getElementById('user-avatar').textContent = state.currentUser.username.charAt(0).toUpperCase();
+        updatePortfolioValuation();
+      } else {
+        guestCtrl.classList.remove('hidden');
+        userCtrl.classList.add('hidden');
+        userCtrl.classList.remove('flex');
+        if (promoBanner) promoBanner.classList.remove('lg:hidden');
+      }
+    }
+
+    function updatePortfolioValuation() {
+      if (!state.currentUser) return 0;
+      let totalUsdt = state.currentUser.balances.USDT || 0;
+
+      // Açık alış emirlerindeki kilitli USDT'yi de ekle
+      (state.currentUser.openOrders || []).forEach(ord => {
+        if (ord.side === 'buy') {
+          totalUsdt += ord.total;
+        } else {
+          const m = state.markets.find(x => x.symbol === ord.symbol);
+          if (m) totalUsdt += ord.amount * m.price;
+        }
+      });
+
+      // Mevcut coin bakiyelerinin USDT değeri
+      state.markets.forEach(coin => {
+        const qty = state.currentUser.balances[coin.symbol] || 0;
+        totalUsdt += qty * coin.price;
+      });
+
+      const formatted = formatNumber(totalUsdt, 2) + ' USDT';
+      const headerEl = document.getElementById('header-total-usdt');
+      const walletEl = document.getElementById('wallet-total-value');
+      if (headerEl) headerEl.textContent = formatted;
+      if (walletEl) walletEl.textContent = formatted;
+      return totalUsdt;
+    }
+
+    // 4. COINGECKO CANLI VERİ ÇEKME & SİMÜLASYON MOTORU
+    async function fetchLivePricesFromCoinGecko() {
+      const ids = COINS_CONFIG.map(c => c.id).join(',');
+      const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&order=market_cap_desc&sparkline=false&price_change_percentage=24h`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('API Limit');
+        const data = await res.json();
+
+        data.forEach(item => {
+          const market = state.markets.find(m => m.id === item.id);
+          if (market && item.current_price) {
+            market.price = item.current_price;
+            market.change24h = item.price_change_percentage_24h || market.change24h;
+            market.high24h = item.high_24h || market.high24h;
+            market.low24h = item.low_24h || market.low24h;
+            market.volume24h = item.total_volume || market.volume24h;
+          }
+        });
+
+        document.getElementById('api-status-dot').className = 'w-2 h-2 rounded-full bg-foxi-green live-dot';
+        document.getElementById('api-status-text').textContent = 'Canlı Piyasa';
+        refreshAllMarketViews();
+      } catch (err) {
+        // Rate limit durumunda kesintisiz canlı simülasyon modu
+        document.getElementById('api-status-dot').className = 'w-2 h-2 rounded-full bg-foxi-amber live-dot';
+        document.getElementById('api-status-text').textContent = 'Canlı Akış (Sim)';
+      }
+    }
+
+    function simulateLiveMarketTick() {
+      state.markets.forEach(coin => {
+        // %0.02 ile %0.18 arası gerçekçi mikro dalgalanma
+        const pctDelta = (Math.random() - 0.495) * 0.0025;
+        const oldPrice = coin.price;
+        coin.price = Math.max(0.0001, +(coin.price * (1 + pctDelta)).toFixed(coin.decimals));
+        coin.change24h = +(coin.change24h + pctDelta * 100).toFixed(2);
+        if (coin.price > coin.high24h) coin.high24h = coin.price;
+        if (coin.price < coin.low24h) coin.low24h = coin.price;
+
+        // Son mumu güncelle
+        const candles = state.candlesBySymbol[coin.symbol];
+        if (candles && candles.length > 0) {
+          const last = candles[candles.length - 1];
+          last.close = coin.price;
+          if (coin.price > last.high) last.high = coin.price;
+          if (coin.price < last.low) last.low = coin.price;
+        }
+
+        // Bekleyen Limit Emirleri Kontrol Et ve Eşleştir
+        checkAndFillLimitOrders(coin);
+
+        // Aktif parite için yeni son işlem ekle
+        if (coin.symbol === state.selectedSymbol) {
+          const isBuy = coin.price >= oldPrice;
+          const tradeAmt = +(Math.random() * (coin.price > 1000 ? 0.45 : 25) + 0.01).toFixed(4);
+          state.recentTrades.unshift({
+            price: coin.price,
+            amount: tradeAmt,
+            side: isBuy ? 'buy' : 'sell',
+            time: new Date().toLocaleTimeString('tr-TR', { hour12: false })
+          });
+          if (state.recentTrades.length > 22) state.recentTrades.pop();
+        }
+      });
+
+      refreshAllMarketViews();
+    }
+
+    function refreshAllMarketViews() {
+      renderMarketsList();
+      updateTickerHeader();
+      renderOrderBook();
+      renderRecentTrades();
+      drawPriceChart();
+      updatePortfolioValuation();
+    }
+
+    // 5. PİYASA SEÇİMİ VE SOL LİSTE
+    function getSelectedCoin() {
+      return state.markets.find(m => m.symbol === state.selectedSymbol) || state.markets[0];
+    }
+
+    function selectMarket(symbol, isInit = false) {
+      state.selectedSymbol = symbol;
+      const coin = getSelectedCoin();
+
+      // Form alanlarını yeni pariteye göre güncelle
+      document.getElementById('order-price-input').value = coin.price.toFixed(coin.decimals);
+      document.getElementById('order-amount-input').value = '';
+      document.getElementById('order-total-input').value = '';
+      document.getElementById('order-fee-preview').textContent = '0.00 USDT';
+      document.getElementById('trade-coin-symbol').textContent = coin.symbol;
+      document.getElementById('input-coin-badge').textContent = coin.symbol;
+      document.getElementById('ob-amount-header').textContent = `Miktar (${coin.symbol})`;
+
+      updateOrderButtonLabel();
+      updateAvailableBalanceDisplay();
+
+      if (!isInit) {
+        generateInitialRecentTrades();
+        refreshAllMarketViews();
+      }
+    }
+
+    function toggleFavorite(e, symbol) {
+      e.stopPropagation();
+      const idx = state.favorites.indexOf(symbol);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+      } else {
+        state.favorites.push(symbol);
+      }
+      localStorage.setItem('foxi_favorites', JSON.stringify(state.favorites));
+      renderMarketsList();
+    }
+
+    function setMarketFilter(filter) {
+      state.marketFilter = filter;
+      ['all', 'fav', 'gainers'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        btn.className = f === filter
+          ? 'px-2.5 py-1 rounded-md bg-foxi-orange/20 text-foxi-orange transition'
+          : 'px-2.5 py-1 rounded-md text-foxi-muted hover:text-white transition';
+      });
+      renderMarketsList();
+    }
+
+    function renderMarketsList() {
+      const container = document.getElementById('markets-list');
+      const query = document.getElementById('market-search').value.trim().toLowerCase();
+
+      let filtered = state.markets.filter(m => {
+        const matchesQuery = m.symbol.toLowerCase().includes(query) || m.name.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (state.marketFilter === 'fav') return state.favorites.includes(m.symbol);
+        if (state.marketFilter === 'gainers') return m.change24h > 0;
+        return true;
+      });
+
+      document.getElementById('market-count').textContent = `${filtered.length} Parite`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-foxi-muted">Aramanıza uygun parite bulunamadı.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(coin => {
+        const isSelected = coin.symbol === state.selectedSymbol;
+        const isFav = state.favorites.includes(coin.symbol);
+        const isPos = coin.change24h >= 0;
+
+        return `
+          <div onclick="selectMarket('${coin.symbol}')"
+            class="grid grid-cols-12 items-center px-3 py-2.5 cursor-pointer transition ${isSelected ? 'bg-foxi-orange/10 border-l-2 border-foxi-orange' : 'hover:bg-foxi-hover/60'}">
+            <div class="col-span-5 flex items-center gap-1.5">
+              <button onclick="toggleFavorite(event, '${coin.symbol}')" class="text-xs ${isFav ? 'text-foxi-amber' : 'text-foxi-muted/40 hover:text-foxi-muted'}">★</button>
+              <div>
+                <div class="text-xs font-bold text-white leading-tight">${coin.symbol}<span class="text-[10px] font-normal text-foxi-muted">/USDT</span></div>
+                <div class="text-[10px] text-foxi-muted truncate max-w-[75px]">${coin.name}</div>
+              </div>
+            </div>
+            <div class="col-span-4 text-right font-num text-xs font-medium text-white">
+              ${formatNumber(coin.price, coin.decimals)}
+            </div>
+            <div class="col-span-3 text-right font-num text-[11px] font-semibold ${isPos ? 'text-foxi-green' : 'text-foxi-red'}">
+              ${isPos ? '+' : ''}${coin.change24h.toFixed(2)}%
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateTickerHeader() {
+      const coin = getSelectedCoin();
+      const isPos = coin.change24h >= 0;
+
+      const iconEl = document.getElementById('ticker-icon');
+      iconEl.textContent = coin.icon;
+      iconEl.style.color = coin.color;
+
+      document.getElementById('ticker-pair').textContent = `${coin.symbol}/USDT`;
+      document.getElementById('ticker-name').textContent = coin.name;
+
+      const priceEl = document.getElementById('ticker-price');
+      priceEl.textContent = formatNumber(coin.price, coin.decimals);
+      priceEl.className = `text-lg sm:text-xl font-bold font-num ${isPos ? 'text-foxi-green' : 'text-foxi-red'}`;
+
+      document.getElementById('ticker-usd-sub').textContent = `$${formatNumber(coin.price, coin.decimals)}`;
+
+      const changeEl = document.getElementById('ticker-change');
+      changeEl.textContent = `${isPos ? '+' : ''}${coin.change24h.toFixed(2)}%`;
+      changeEl.className = `font-num font-semibold ${isPos ? 'text-foxi-green' : 'text-foxi-red'}`;
+
+      document.getElementById('ticker-high').textContent = formatNumber(coin.high24h, coin.decimals);
+      document.getElementById('ticker-low').textContent = formatNumber(coin.low24h, coin.decimals);
+      document.getElementById('ticker-volume').textContent = formatCompactVolume(coin.volume24h);
+    }
+
+    // 6. EMİR DEFTERİ & SON İŞLEMLER
+    function renderOrderBook() {
+      const coin = getSelectedCoin();
+      const dec = coin.decimals;
+      const step = Math.pow(10, -dec) * (coin.price > 1000 ? 15 : coin.price > 10 ? 2 : 1);
+
+      let asksHtml = '';
+      let bidsHtml = '';
+      const levels = 7;
+
+      // Satış Emirleri (Yukarıdan aşağıya azalan fiyat)
+      for (let i = levels; i >= 1; i--) {
+        const askPrice = +(coin.price + i * step * (0.8 + Math.random() * 0.4)).toFixed(dec);
+        const amount = +(Math.random() * (coin.price > 1000 ? 1.8 : 120) + 0.05).toFixed(4);
+        const total = askPrice * amount;
+        const depthPct = Math.min(95, Math.floor(Math.random() * 80 + 15));
+
+        asksHtml += `
+          <div onclick="fillPriceFromOrderBook(${askPrice})" class="relative grid grid-cols-3 py-1 px-1.5 rounded cursor-pointer hover:bg-foxi-hover/80 overflow-hidden">
+            <div class="absolute right-0 top-0 bottom-0 bg-foxi-redBg pointer-events-none" style="width: ${depthPct}%"></div>
+            <span class="relative text-foxi-red font-medium">${formatNumber(askPrice, dec)}</span>
+            <span class="relative text-right text-foxi-text">${amount.toFixed(4)}</span>
+            <span class="relative text-right text-foxi-muted">${formatCompactNumber(total)}</span>
+          </div>
+        `;
+      }
+
+      // Alış Emirleri (Yukarıdan aşağıya azalan fiyat)
+      for (let i = 1; i <= levels; i++) {
+        const bidPrice = +Math.max(0.0001, coin.price - i * step * (0.8 + Math.random() * 0.4)).toFixed(dec);
+        const amount = +(Math.random() * (coin.price > 1000 ? 1.8 : 120) + 0.05).toFixed(4);
+        const total = bidPrice * amount;
+        const depthPct = Math.min(95, Math.floor(Math.random() * 80 + 15));
+
+        bidsHtml += `
+          <div onclick="fillPriceFromOrderBook(${bidPrice})" class="relative grid grid-cols-3 py-1 px-1.5 rounded cursor-pointer hover:bg-foxi-hover/80 overflow-hidden">
+            <div class="absolute right-0 top-0 bottom-0 bg-foxi-greenBg pointer-events-none" style="width: ${depthPct}%"></div>
+            <span class="relative text-foxi-green font-medium">${formatNumber(bidPrice, dec)}</span>
+            <span class="relative text-right text-foxi-text">${amount.toFixed(4)}</span>
+            <span class="relative text-right text-foxi-muted">${formatCompactNumber(total)}</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('orderbook-asks').innerHTML = asksHtml;
+      document.getElementById('orderbook-bids').innerHTML = bidsHtml;
+
+      const midEl = document.getElementById('ob-mid-price');
+      const arrowEl = document.getElementById('ob-price-arrow');
+      const isPos = coin.change24h >= 0;
+      midEl.textContent = formatNumber(coin.price, dec);
+      midEl.className = `text-sm font-bold font-num ${isPos ? 'text-foxi-green' : 'text-foxi-red'}`;
+      arrowEl.textContent = isPos ? '↑' : '↓';
+      arrowEl.className = `text-xs ${isPos ? 'text-foxi-green' : 'text-foxi-red'}`;
+    }
+
+    function fillPriceFromOrderBook(price) {
+      if (state.orderType === 'market') {
+        setOrderType('limit');
+      }
+      document.getElementById('order-price-input').value = price;
+      onOrderInputChange('price');
+      showToast(`Fiyat ${price} USDT olarak seçildi.`, 'info');
+    }
+
+    function generateInitialRecentTrades() {
+      const coin = getSelectedCoin();
+      state.recentTrades = [];
+      const now = Date.now();
+      for (let i = 0; i < 16; i++) {
+        const isBuy = Math.random() > 0.48;
+        const variance = (Math.random() - 0.5) * coin.price * 0.002;
+        state.recentTrades.push({
+          price: +(coin.price + variance).toFixed(coin.decimals),
+          amount: +(Math.random() * (coin.price > 1000 ? 0.5 : 35) + 0.01).toFixed(4),
+          side: isBuy ? 'buy' : 'sell',
+          time: new Date(now - i * 3500).toLocaleTimeString('tr-TR', { hour12: false })
+        });
+      }
+    }
+
+    function renderRecentTrades() {
+      const coin = getSelectedCoin();
+      const container = document.getElementById('recent-trades-list');
+      container.innerHTML = state.recentTrades.map(t => `
+        <div class="grid grid-cols-3 py-0.5">
+          <span class="${t.side === 'buy' ? 'text-foxi-green' : 'text-foxi-red'}">${formatNumber(t.price, coin.decimals)}</span>
+          <span class="text-right text-foxi-text">${t.amount.toFixed(4)}</span>
+          <span class="text-right text-foxi-muted">${t.time}</span>
+        </div>
+      `).join('');
+    }
+
+    // 7. ETKİLEŞİMLİ MUM & ALAN GRAFİĞİ (HTML5 CANVAS)
+    function initHistoricalCandles() {
+      state.markets.forEach(coin => {
+        const candles = [];
+        let basePrice = coin.price * 0.96;
+        const count = 48;
+        for (let i = 0; i < count; i++) {
+          const open = basePrice;
+          const change = (Math.random() - 0.48) * coin.price * 0.014;
+          const close = i === count - 1 ? coin.price : Math.max(0.0001, open + change);
+          const high = Math.max(open, close) + Math.random() * coin.price * 0.006;
+          const low = Math.max(0.0001, Math.min(open, close) - Math.random() * coin.price * 0.006);
+          candles.push({
+            open: +open.toFixed(coin.decimals),
+            high: +high.toFixed(coin.decimals),
+            low: +low.toFixed(coin.decimals),
+            close: +close.toFixed(coin.decimals),
+            volume: Math.random() * 100 + 20
+          });
+          basePrice = close;
+        }
+        state.candlesBySymbol[coin.symbol] = candles;
+      });
+    }
+
+    function setTimeframe(tf) {
+      state.timeframe = tf;
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.className = btn.dataset.tf === tf
+          ? 'tf-btn px-2 py-1 rounded text-xs font-semibold bg-foxi-orange text-white'
+          : 'tf-btn px-2 py-1 rounded text-xs font-semibold text-foxi-muted hover:text-white hover:bg-foxi-card';
+      });
+      // Zaman dilimine göre yeni mum serisi oluştur
+      initHistoricalCandles();
+      drawPriceChart();
+    }
+
+    function setChartType(type) {
+      state.chartType = type;
+      document.getElementById('btn-chart-candle').className = type === 'candle'
+        ? 'px-2 py-1 rounded-md text-[11px] font-semibold bg-foxi-hover text-foxi-amber transition'
+        : 'px-2 py-1 rounded-md text-[11px] font-semibold text-foxi-muted hover:text-white transition';
+      document.getElementById('btn-chart-line').className = type === 'line'
+        ? 'px-2 py-1 rounded-md text-[11px] font-semibold bg-foxi-hover text-foxi-amber transition'
+        : 'px-2 py-1 rounded-md text-[11px] font-semibold text-foxi-muted hover:text-white transition';
+      drawPriceChart();
+    }
+
+    function setupChartInteractions() {
+      const canvas = document.getElementById('price-chart');
+      canvas.addEventListener('mousemove', e => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const candles = state.candlesBySymbol[state.selectedSymbol] || [];
+        if (!candles.length) return;
+        const chartWidth = rect.width - 65;
+        const idx = Math.min(candles.length - 1, Math.max(0, Math.floor((x / chartWidth) * candles.length)));
+        state.hoverCandleIndex = idx;
+        drawPriceChart();
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        state.hoverCandleIndex = null;
+        drawPriceChart();
+      });
+
+      window.addEventListener('resize', drawPriceChart);
+    }
+
+    function drawPriceChart() {
+      const canvas = document.getElementById('price-chart');
+      const container = document.getElementById('chart-container');
+      if (!canvas || !container) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const coin = getSelectedCoin();
+      const candles = state.candlesBySymbol[coin.symbol] || [];
+      if (!candles.length) return;
+
+      // OHLCV üst çubuğunu güncelle
+      const activeCandle = state.hoverCandleIndex !== null ? candles[state.hoverCandleIndex] : candles[candles.length - 1];
+      document.getElementById('ohlc-o').textContent = formatNumber(activeCandle.open, coin.decimals);
+      document.getElementById('ohlc-h').textContent = formatNumber(activeCandle.high, coin.decimals);
+      document.getElementById('ohlc-l').textContent = formatNumber(activeCandle.low, coin.decimals);
+      document.getElementById('ohlc-c').textContent = formatNumber(activeCandle.close, coin.decimals);
+
+      const padRight = 68;
+      const padTop = 18;
+      const padBottom = 24;
+      const chartW = width - padRight;
+      const chartH = height - padTop - padBottom;
+
+      let minP = Infinity;
+      let maxP = -Infinity;
+      candles.forEach(c => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      });
+      const range = maxP - minP || 1;
+      minP -= range * 0.06;
+      maxP += range * 0.06;
+      const totalRange = maxP - minP;
+
+      const priceToY = p => padTop + chartH - ((p - minP) / totalRange) * chartH;
+
+      // Yatay Izgara Çizgileri ve Sağ Fiyat Ekseni
+      ctx.strokeStyle = '#1e2329';
+      ctx.lineWidth = 1;
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#848e9c';
+      ctx.textAlign = 'left';
+
+      const gridSteps = 5;
+      for (let i = 0; i <= gridSteps; i++) {
+        const y = padTop + (chartH / gridSteps) * i;
+        const priceVal = maxP - (totalRange / gridSteps) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(chartW, y);
+        ctx.stroke();
+
+        ctx.fillText(formatNumber(priceVal, coin.decimals), chartW + 8, y + 4);
+      }
+
+      const stepX = chartW / candles.length;
+
+      if (state.chartType === 'candle') {
+        // Mum Grafiği Çizimi
+        candles.forEach((c, i) => {
+          const xCenter = i * stepX + stepX / 2;
+          const isUp = c.close >= c.open;
+          const color = isUp ? '#0ecb81' : '#f6465d';
+
+          // Fitil (High - Low)
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(xCenter, priceToY(c.high));
+          ctx.lineTo(xCenter, priceToY(c.low));
+          ctx.stroke();
+
+          // Mum Gövdesi
+          const yOpen = priceToY(c.open);
+          const yClose = priceToY(c.close);
+          const bodyTop = Math.min(yOpen, yClose);
+          const bodyHeight = Math.max(2, Math.abs(yClose - yOpen));
+          const candleW = Math.max(3, stepX * 0.62);
+
+          ctx.fillStyle = color;
+          ctx.fillRect(xCenter - candleW / 2, bodyTop, candleW, bodyHeight);
+        });
+      } else {
+        // Alan (Line + Gradient) Grafiği Çizimi
+        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + chartH);
+        grad.addColorStop(0, 'rgba(255, 107, 0, 0.35)');
+        grad.addColorStop(1, 'rgba(255, 107, 0, 0.0)');
+
+        ctx.beginPath();
+        candles.forEach((c, i) => {
+          const x = i * stepX + stepX / 2;
+          const y = priceToY(c.close);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#ff6b00';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Alt dolgu
+        ctx.lineTo((candles.length - 1) * stepX + stepX / 2, padTop + chartH);
+        ctx.lineTo(stepX / 2, padTop + chartH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      // Güncel Fiyat Yatay Kesikli Çizgisi
+      const currentY = priceToY(coin.price);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#ff9500';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, currentY);
+      ctx.lineTo(chartW, currentY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Sağ Eksende Güncel Fiyat Etiketi
+      ctx.fillStyle = '#ff6b00';
+      ctx.beginPath();
+      ctx.roundRect(chartW + 4, currentY - 10, padRight - 6, 20, 4);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillText(formatNumber(coin.price, coin.decimals), chartW + 8, currentY + 3.5);
+
+      // Mouse Hover Crosshair
+      if (state.hoverCandleIndex !== null) {
+        const hx = state.hoverCandleIndex * stepX + stepX / 2;
+        const hy = priceToY(activeCandle.close);
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath();
+        ctx.moveTo(hx, padTop);
+        ctx.lineTo(hx, padTop + chartH);
+        ctx.moveTo(0, hy);
+        ctx.lineTo(chartW, hy);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 8. AL / SAT EMİR PANELİ VE İŞLEM MOTORU
+    function setTradeSide(side) {
+      state.tradeSide = side;
+      const buyBtn = document.getElementById('side-buy-btn');
+      const sellBtn = document.getElementById('side-sell-btn');
+      const submitBtn = document.getElementById('submit-order-btn');
+
+      if (side === 'buy') {
+        buyBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-foxi-green text-foxi-bg shadow-md transition';
+        sellBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-foxi-muted hover:text-white transition';
+        submitBtn.className = 'w-full py-3 rounded-xl font-bold text-sm text-foxi-bg bg-foxi-green hover:brightness-110 shadow-lg shadow-foxi-green/20 transition active:scale-[0.99]';
+      } else {
+        sellBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-foxi-red text-white shadow-md transition';
+        buyBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-foxi-muted hover:text-white transition';
+        submitBtn.className = 'w-full py-3 rounded-xl font-bold text-sm text-white bg-foxi-red hover:brightness-110 shadow-lg shadow-foxi-red/20 transition active:scale-[0.99]';
+      }
+
+      updateOrderButtonLabel();
+      updateAvailableBalanceDisplay();
+    }
+
+    function setOrderType(type) {
+      state.orderType = type;
+      const limitBtn = document.getElementById('type-limit-btn');
+      const marketBtn = document.getElementById('type-market-btn');
+      const priceInput = document.getElementById('order-price-input');
+      const coin = getSelectedCoin();
+
+      if (type === 'limit') {
+        limitBtn.className = 'text-foxi-orange border-b-2 border-foxi-orange pb-1.5 -mb-2.5 transition';
+        marketBtn.className = 'text-foxi-muted hover:text-white pb-1.5 -mb-2.5 transition';
+        priceInput.disabled = false;
+        priceInput.value = coin.price.toFixed(coin.decimals);
+      } else {
+        marketBtn.className = 'text-foxi-orange border-b-2 border-foxi-orange pb-1.5 -mb-2.5 transition';
+        limitBtn.className = 'text-foxi-muted hover:text-white pb-1.5 -mb-2.5 transition';
+        priceInput.disabled = true;
+        priceInput.value = coin.price.toFixed(coin.decimals);
+      }
+      onOrderInputChange('price');
+    }
+
+    function updateOrderButtonLabel() {
+      const coin = getSelectedCoin();
+      const btn = document.getElementById('submit-order-btn');
+      btn.textContent = state.tradeSide === 'buy' ? `${coin.symbol} Al` : `${coin.symbol} Sat`;
+    }
+
+    function updateAvailableBalanceDisplay() {
+      const el = document.getElementById('trade-available-balance');
+      const coin = getSelectedCoin();
+
+      if (!state.currentUser) {
+        el.textContent = state.tradeSide === 'buy' ? '0.00 USDT' : `0.0000 ${coin.symbol}`;
+        return;
+      }
+
+      if (state.tradeSide === 'buy') {
+        const usdt = state.currentUser.balances.USDT || 0;
+        el.textContent = `${formatNumber(usdt, 2)} USDT`;
+      } else {
+        const qty = state.currentUser.balances[coin.symbol] || 0;
+        el.textContent = `${qty.toFixed(4)} ${coin.symbol}`;
+      }
+    }
+
+    function onOrderInputChange(changedField) {
+      const coin = getSelectedCoin();
+      const priceEl = document.getElementById('order-price-input');
+      const amountEl = document.getElementById('order-amount-input');
+      const totalEl = document.getElementById('order-total-input');
+      const feeEl = document.getElementById('order-fee-preview');
+
+      const price = state.orderType === 'market' ? coin.price : parseFloat(priceEl.value) || 0;
+      let amount = parseFloat(amountEl.value) || 0;
+      let total = parseFloat(totalEl.value) || 0;
+
+      if (changedField === 'price' || changedField === 'amount') {
+        total = +(price * amount).toFixed(2);
+        totalEl.value = total > 0 ? total : '';
+      } else if (changedField === 'total' && price > 0) {
+        amount = +(total / price).toFixed(6);
+        amountEl.value = amount > 0 ? amount : '';
+      }
+
+      const fee = total * 0.001;
+      feeEl.textContent = `${fee.toFixed(4)} USDT`;
+    }
+
+    function applyPercentage(pct) {
+      if (!state.currentUser) {
+        openAuthModal('register');
+        showToast('Bakiye kullanmak için lütfen giriş yapın veya kayıt olun.', 'info');
+        return;
+      }
+
+      const coin = getSelectedCoin();
+      const price = state.orderType === 'market'
+        ? coin.price
+        : parseFloat(document.getElementById('order-price-input').value) || coin.price;
+
+      if (state.tradeSide === 'buy') {
+        const availUsdt = state.currentUser.balances.USDT || 0;
+        const targetTotal = +(availUsdt * pct).toFixed(2);
+        document.getElementById('order-total-input').value = targetTotal;
+        onOrderInputChange('total');
+      } else {
+        const availCoin = state.currentUser.balances[coin.symbol] || 0;
+        const targetAmt = +(availCoin * pct).toFixed(6);
+        document.getElementById('order-amount-input').value = targetAmt;
+        onOrderInputChange('amount');
+      }
+    }
+
+    function handleOrderSubmit() {
+      if (!state.currentUser) {
+        openAuthModal('register');
+        showToast('Alım-satım yapmak için ücretsiz Foxi hesabı oluşturun.', 'info');
+        return;
+      }
+
+      const coin = getSelectedCoin();
+      const isMarket = state.orderType === 'market';
+      const price = isMarket ? coin.price : parseFloat(document.getElementById('order-price-input').value);
+      const amount = parseFloat(document.getElementById('order-amount-input').value);
+
+      if (!price || price <= 0 || !amount || amount <= 0) {
+        showToast('Lütfen geçerli bir fiyat ve miktar girin.', 'error');
+        return;
+      }
+
+      const total = +(price * amount).toFixed(2);
+      if (total < 1) {
+        showToast('Minimum işlem tutarı 1.00 USDT olmalıdır.', 'error');
+        return;
+      }
+
+      // Bakiye Kontrolü
+      if (state.tradeSide === 'buy') {
+        const availUsdt = state.currentUser.balances.USDT || 0;
+        if (total > availUsdt) {
+          showToast('Yetersiz USDT bakiyesi! Cüzdandan ücretsiz demo bakiye ekleyebilirsiniz.', 'error');
+          return;
+        }
+      } else {
+        const availCoin = state.currentUser.balances[coin.symbol] || 0;
+        if (amount > availCoin) {
+          showToast(`Yetersiz ${coin.symbol} bakiyesi!`, 'error');
+          return;
+        }
+      }
+
+      // Piyasa emri veya fiyatı yakalayan Limit emri hemen gerçekleşir
+      const crossesMarket = isMarket ||
+        (state.tradeSide === 'buy' && price >= coin.price) ||
+        (state.tradeSide === 'sell' && price <= coin.price);
+
+      if (crossesMarket) {
+        const execPrice = isMarket ? coin.price : price;
+        executeImmediateTrade(coin.symbol, state.tradeSide, isMarket ? 'Piyasa' : 'Limit', execPrice, amount);
+      } else {
+        // Açık Limit Emri Olarak Kaydet ve Bakiyeyi Kilitle
+        if (state.tradeSide === 'buy') {
+          state.currentUser.balances.USDT = +(state.currentUser.balances.USDT - total).toFixed(4);
+        } else {
+          state.currentUser.balances[coin.symbol] = +(state.currentUser.balances[coin.symbol] - amount).toFixed(6);
+        }
+
+        const newOrder = {
+          id: 'ORD-' + Date.now(),
+          timestamp: new Date().toLocaleString('tr-TR'),
+          symbol: coin.symbol,
+          type: 'Limit',
+          side: state.tradeSide,
+          price,
+          amount,
+          total
+        };
+
+        state.currentUser.openOrders.unshift(newOrder);
+        saveCurrentUser();
+        showToast(`${coin.symbol}/USDT Limit ${state.tradeSide === 'buy' ? 'Alış' : 'Satış'} emri deftere eklendi.`, 'info');
+      }
+
+      // Miktar alanını temizle
+      document.getElementById('order-amount-input').value = '';
+      document.getElementById('order-total-input').value = '';
+      document.getElementById('order-fee-preview').textContent = '0.00 USDT';
+    }
+
+    function executeImmediateTrade(symbol, side, typeLabel, price, amount) {
+      const total = +(price * amount).toFixed(2);
+      const fee = +(total * 0.001).toFixed(4);
+
+      if (side === 'buy') {
+        state.currentUser.balances.USDT = +(state.currentUser.balances.USDT - total).toFixed(4);
+        const netCoin = +(amount * 0.999).toFixed(6);
+        state.currentUser.balances[symbol] = +((state.currentUser.balances[symbol] || 0) + netCoin).toFixed(6);
+      } else {
+        state.currentUser.balances[symbol] = +(state.currentUser.balances[symbol] - amount).toFixed(6);
+        const netUsdt = +(total - fee).toFixed(4);
+        state.currentUser.balances.USDT = +((state.currentUser.balances.USDT || 0) + netUsdt).toFixed(4);
+      }
+
+      state.currentUser.tradeHistory.unshift({
+        id: 'TRD-' + Date.now(),
+        timestamp: new Date().toLocaleString('tr-TR'),
+        symbol,
+        type: typeLabel,
+        side,
+        price,
+        amount,
+        total
+      });
+
+      saveCurrentUser();
+      showToast(
+        `${symbol}/USDT ${side === 'buy' ? 'Alış' : 'Satış'} emri ${formatNumber(price, 2)} USDT fiyatından gerçekleşti!`,
+        'success'
+      );
+    }
+
+    function checkAndFillLimitOrders(coin) {
+      if (!state.currentUser || !state.currentUser.openOrders || state.currentUser.openOrders.length === 0) return;
+
+      const remaining = [];
+      let anyFilled = false;
+
+      state.currentUser.openOrders.forEach(ord => {
+        if (ord.symbol !== coin.symbol) {
+          remaining.push(ord);
+          return;
+        }
+
+        const shouldFill = (ord.side === 'buy' && coin.price <= ord.price) ||
+                           (ord.side === 'sell' && coin.price >= ord.price);
+
+        if (shouldFill) {
+          anyFilled = true;
+          if (ord.side === 'buy') {
+            const netCoin = +(ord.amount * 0.999).toFixed(6);
+            state.currentUser.balances[ord.symbol] = +((state.currentUser.balances[ord.symbol] || 0) + netCoin).toFixed(6);
+          } else {
+            const netUsdt = +(ord.total * 0.999).toFixed(4);
+            state.currentUser.balances.USDT = +((state.currentUser.balances.USDT || 0) + netUsdt).toFixed(4);
+          }
+
+          state.currentUser.tradeHistory.unshift({
+            id: 'TRD-' + Date.now(),
+            timestamp: new Date().toLocaleString('tr-TR'),
+            symbol: ord.symbol,
+            type: 'Limit',
+            side: ord.side,
+            price: ord.price,
+            amount: ord.amount,
+            total: ord.total
+          });
+
+          showToast(`Limit emriniz eşleşti: ${ord.amount} ${ord.symbol} @ ${ord.price} USDT`, 'success');
+        } else {
+          remaining.push(ord);
+        }
+      });
+
+      if (anyFilled) {
+        state.currentUser.openOrders = remaining;
+        saveCurrentUser();
+      }
+    }
+
+    function cancelOpenOrder(orderId) {
+      if (!state.currentUser) return;
+      const idx = state.currentUser.openOrders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+
+      const ord = state.currentUser.openOrders[idx];
+      // Kilitli bakiyeyi iade et
+      if (ord.side === 'buy') {
+        state.currentUser.balances.USDT = +(state.currentUser.balances.USDT + ord.total).toFixed(4);
+      } else {
+        state.currentUser.balances[ord.symbol] = +(state.currentUser.balances[ord.symbol] + ord.amount).toFixed(6);
+      }
+
+      state.currentUser.openOrders.splice(idx, 1);
+      saveCurrentUser();
+      showToast('Açık emir iptal edildi ve bakiye cüzdanınıza iade edildi.', 'info');
+    }
+
+    // 9. ALT PORTFÖY SEKMELERİ (AÇIK EMİRLER, GEÇMİŞ, CÜZDAN)
+    function switchBottomTab(tab) {
+      ['orders', 'history', 'wallet'].forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const content = document.getElementById(`tab-content-${t}`);
+        if (t === tab) {
+          btn.className = 'pb-2.5 border-b-2 border-foxi-orange text-white transition';
+          content.classList.remove('hidden');
+        } else {
+          btn.className = 'pb-2.5 border-b-2 border-transparent text-foxi-muted hover:text-white transition';
+          content.classList.add('hidden');
+        }
+      });
+    }
+
+    function openWalletTab() {
+      switchBottomTab('wallet');
+      scrollToSection('bottom-portfolio-panel');
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetView(e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderUserPortfolioPanels() {
+      const ordersTbody = document.getElementById('open-orders-tbody');
+      const historyTbody = document.getElementById('history-tbody');
+      const walletTbody = document.getElementById('wallet-tbody');
+
+      if (!state.currentUser) {
+        document.getElementById('open-orders-count').textContent = '0';
+        document.getElementById('history-count').textContent = '0';
+        const loginPrompt = `
+          <tr>
+            <td colspan="8" class="py-10 text-center font-sans">
+              <p class="text-xs text-foxi-muted mb-2.5">Emirlerinizi ve cüzdan varlıklarınızı görmek için oturum açın.</p>
+              <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-lg bg-foxi-orange text-white text-xs font-bold hover:brightness-110 transition">Giriş Yap / Kayıt Ol</button>
+            </td>
+          </tr>`;
+        ordersTbody.innerHTML = loginPrompt;
+        historyTbody.innerHTML = loginPrompt;
+        walletTbody.innerHTML = loginPrompt;
+        return;
+      }
+
+      const openOrders = state.currentUser.openOrders || [];
+      const history = state.currentUser.tradeHistory || [];
+      document.getElementById('open-orders-count').textContent = openOrders.length;
+      document.getElementById('history-count').textContent = history.length;
+
+      // 1. Açık Emirler Tablosu
+      if (openOrders.length === 0) {
+        ordersTbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center font-sans text-xs text-foxi-muted">Şu anda açık emriniz bulunmuyor.</td></tr>`;
+      } else {
+        ordersTbody.innerHTML = openOrders.map(o => `
+          <tr class="hover:bg-foxi-hover/40">
+            <td class="py-2.5 text-foxi-muted">${o.timestamp}</td>
+            <td class="py-2.5 font-bold text-white">${o.symbol}/USDT</td>
+            <td class="py-2.5 text-foxi-muted">${o.type}</td>
+            <td class="py-2.5 font-semibold ${o.side === 'buy' ? 'text-foxi-green' : 'text-foxi-red'}">${o.side === 'buy' ? 'Alış' : 'Satış'}</td>
+            <td class="py-2.5 text-right text-white">${formatNumber(o.price, 4)}</td>
+            <td class="py-2.5 text-right text-white">${o.amount}</td>
+            <td class="py-2.5 text-right text-white">${formatNumber(o.total, 2)}</td>
+            <td class="py-2.5 text-right">
+              <button onclick="cancelOpenOrder('${o.id}')" class="px-2 py-0.5 rounded bg-foxi-red/15 text-foxi-red hover:bg-foxi-red hover:text-white text-[11px] font-sans font-semibold transition">İptal</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // 2. İşlem Geçmişi Tablosu
+      if (history.length === 0) {
+        historyTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center font-sans text-xs text-foxi-muted">Henüz tamamlanmış bir işleminiz yok.</td></tr>`;
+      } else {
+        historyTbody.innerHTML = history.map(h => `
+          <tr class="hover:bg-foxi-hover/40">
+            <td class="py-2.5 text-foxi-muted">${h.timestamp}</td>
+            <td class="py-2.5 font-bold text-white">${h.symbol}/USDT</td>
+            <td class="py-2.5 text-foxi-muted">${h.type}</td>
+            <td class="py-2.5 font-semibold ${h.side === 'buy' ? 'text-foxi-green' : 'text-foxi-red'}">${h.side === 'buy' ? 'Alış' : 'Satış'}</td>
+            <td class="py-2.5 text-right text-white">${formatNumber(h.price, 4)}</td>
+            <td class="py-2.5 text-right text-white">${h.amount}</td>
+            <td class="py-2.5 text-right text-white">${formatNumber(h.total, 2)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // 3. Cüzdan Tablosu
+      const assets = [
+        { symbol: 'USDT', name: 'Tether USD', price: 1, decimals: 2 },
+        ...state.markets.map(m => ({ symbol: m.symbol, name: m.name, price: m.price, decimals: 6 }))
+      ];
+
+      walletTbody.innerHTML = assets.map(a => {
+        const avail = state.currentUser.balances[a.symbol] || 0;
+        let locked = 0;
+        openOrders.forEach(o => {
+          if (a.symbol === 'USDT' && o.side === 'buy') locked += o.total;
+          if (a.symbol === o.symbol && o.side === 'sell') locked += o.amount;
+        });
+        const usdtVal = (avail + locked) * a.price;
+
+        return `
+          <tr class="hover:bg-foxi-hover/40">
+            <td class="py-2.5 font-sans">
+              <span class="font-bold text-white">${a.symbol}</span>
+              <span class="text-foxi-muted ml-1.5">${a.name}</span>
+            </td>
+            <td class="py-2.5 text-right text-white">${avail.toFixed(a.symbol === 'USDT' ? 2 : 6)}</td>
+            <td class="py-2.5 text-right text-foxi-muted">${locked.toFixed(a.symbol === 'USDT' ? 2 : 6)}</td>
+            <td class="py-2.5 text-right font-semibold text-foxi-amber">${formatNumber(usdtVal, 2)} USDT</td>
+          </tr>
+        `;
+      }).join('');
+
+      updatePortfolioValuation();
+    }
+
+    // 10. YARDIMCI FORMATLAMA VE BİLDİRİM FONKSİYONLARI
+    function formatNumber(num, decimals = 2) {
+      return Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatCompactNumber(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num.toFixed(1);
+    }
+
+    function formatCompactVolume(vol) {
+      if (vol >= 1e9) return (vol / 1e9).toFixed(2) + 'B';
+      if (vol >= 1e6) return (vol / 1e6).toFixed(2) + 'M';
+      return formatNumber(vol, 0);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-foxi-card border-foxi-green text-white',
+        error: 'bg-foxi-card border-foxi-red text-white',
+        info: 'bg-foxi-card border-foxi-orange text-white'
+      };
+      const icons = {
+        success: '✅',
+        error: '⚠️',
+        info: '🦊'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border-l-4 shadow-2xl text-xs font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span class="text-sm">${icons[type] || '🦊'}</span><span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
