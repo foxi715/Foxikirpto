@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOXI Crypto</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:30px;font-weight:bold;color:#927cff}
+.card{background:#151d30;padding:22px;border-radius:18px;margin-top:20px}
+h1{font-size:34px}
+h2{font-size:20px}
+.balance{font-size:35px;color:#a18cff;font-weight:bold}
+button{background:#8069ff;color:white;border:0;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer}
+input,select{background:#0c1424;color:white;border:1px solid #34415b;padding:13px;border-radius:9px;width:100%;margin:8px 0}
+.coin{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid #29334a}
+.green{color:#25d69a}
+.red{color:#ff657a}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🦊 FOXI</div>
+<span>CRYPTO MARKET</span>
+</header>
+
+<div class="card">
+<h2>Toplam Portföy</h2>
+<div class="balance" id="balance">100,000 USDT</div>
+<p>Demo yatırım hesabı</p>
+</div>
+
+<div class="card">
+<h2>Kripto Piyasası</h2>
+<div id="market">Fiyatlar yükleniyor...</div>
+</div>
+
+<div class="card">
+<h2>Demo İşlem Yap</h2>
+<select id="coin">
+<option value="bitcoin">Bitcoin</option>
+<option value="ethereum">Ethereum</option>
+<option value="solana">Solana</option>
+</select>
+<input id="amount" type="number" placeholder="USDT miktarı">
+<button onclick="buy()">SATIN AL</button>
+<button onclick="sell()" style="background:#d34b69">SAT</button>
+<p id="message"></p>
+</div>
+
+<div class="card">
+<h2>İşlem Geçmişi</h2>
+<div id="history">Henüz işlem yok.</div>
+</div>
+
+<script>
+let cash=100000;
+let holdings={bitcoin:0,ethereum:0,solana:0};
+let prices={};
+let history=[];
+
+async function loadPrices(){
+try{
+let r=await fetch(
+"https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true"
+);
+let d=await r.json();
+prices=d;
+showMarket();
+}catch(e){
+document.getElementById("market").innerText="Fiyatlar şu an alınamadı.";
+}
+}
+
+function showMarket(){
+let names={bitcoin:"Bitcoin",ethereum:"Ethereum",solana:"Solana"};
+document.getElementById("market").innerHTML=
+Object.keys(prices).map(id=>`
+<div class="coin">
+<b>${names[id]}</b>
+<span>$${prices[id].usd.toLocaleString()}</span>
+</div>`).join("");
+}
+
+function update(){
+let total=cash;
+Object.keys(holdings).forEach(id=>{
+total+=holdings[id]*(prices[id]?.usd||0);
+});
+document.getElementById("balance").innerText=
+total.toLocaleString("en-US",{maximumFractionDigits:2})+" USDT";
+}
+
+function trade(side){
+let id=document.getElementById("coin").value;
+let amount=Number(document.getElementById("amount").value);
+let price=prices[id]?.usd;
+if(!amount||amount<=0||!price){
+document.getElementById("message").innerText="Geçerli miktar gir.";
+return;
+}
+let quantity=amount/price;
+if(side==="buy"){
+if(amount>cash){alert("Bakiye yetersiz");return;}
+cash-=amount;
+holdings[id]+=quantity;
+}else{
+if(quantity>holdings[id]){alert("Yeterli coin yok");return;}
+holdings[id]-=quantity;
+cash+=amount;
+}
+history.unshift(side.toUpperCase()+" "+id+" "+amount+" USDT");
+document.getElementById("history").innerHTML=history.map(x=>"<p>"+x+"</p>").join("");
+document.getElementById("message").innerText="Demo işlemin tamamlandı!";
+update();
+}
+function buy(){trade("buy")}
+function sell(){trade("sell")}
+
+loadPrices();
+setInterval(loadPrices,60000);
+</script>
+</body>
+</html>
