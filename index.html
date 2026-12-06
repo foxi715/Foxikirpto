@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOXI Exchange</title>
+<style>
+:root{--bg:#080c14;--panel:#111827;--panel2:#172235;--text:#f3f6fc;--muted:#8290a5;--green:#00d49a;--red:#ff5470;--line:#243047;--blue:#527cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:#0b111d;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:var(--green)}
+.logo span{color:white}
+.header-right{display:flex;align-items:center;gap:12px}
+.pill{background:var(--panel2);padding:9px 13px;border-radius:9px;font-size:12px;color:var(--green)}
+.container{max-width:1250px;margin:auto;padding:25px 18px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{font-size:25px;margin:0 0 7px}
+.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:24px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card small{color:var(--muted)}
+.card strong{display:block;font-size:23px;margin-top:12px}
+.green{color:var(--green)}.red{color:var(--red)}
+.tabs{display:flex;gap:8px;overflow:auto;margin:20px 0}
+.tab{background:var(--panel2);color:var(--muted);padding:11px 16px;border-radius:9px;white-space:nowrap}
+.tab.active{background:var(--green);color:#07130f;font-weight:bold}
+.panel{margin-bottom:17px}
+.panel-title{font-weight:bold;font-size:16px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:normal}
+.coin{display:flex;align-items:center;gap:10px;font-weight:bold}
+.coin img{width:29px;height:29px}
+.scroll{overflow-x:auto}
+input,select{background:#0b1422;color:white;border:1px solid var(--line);padding:12px;border-radius:9px;width:100%;outline:none}
+input:focus{border-color:var(--green)}
+.btn{padding:12px 18px;border-radius:9px;font-weight:bold}
+.primary{background:var(--green);color:#07130f}
+.secondary{background:var(--panel2);color:white}
+.danger{background:#542231;color:#ff8da0}
+.trade-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.trade-buttons{display:flex;gap:10px;margin-top:15px}
+.trade-buttons button{flex:1}
+.form-row{margin:13px 0}
+.form-row label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
+.hidden{display:none!important}
+#chart{width:100%;height:180px}
+.notice{font-size:11px;color:var(--muted);line-height:1.6;margin-top:15px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:11px}
+.auth{position:fixed;inset:0;background:#080c14;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;width:100%;max-width:390px}
+.auth-box .logo{margin-bottom:25px}
+.auth-box h2{margin-bottom:7px}
+.error{color:var(--red);font-size:12px;margin-top:10px}
+@media(max-width:750px){.cards{grid-template-columns:repeat(2,1fr)}.trade-grid{grid-template-columns:1fr}.container{padding:18px 12px}.card{padding:14px}.card strong{font-size:19px}}
+</style>
+</head>
+<body>
+
+<div class="auth" id="auth">
+ <div class="auth-box">
+  <div class="logo">FOX<span>I</span></div>
+  <h2 id="authTitle">FOXI'ye Hoş Geldin</h2>
+  <p class="muted" id="authDesc">Demo hesabınla devam et.</p>
+  <div class="form-row">
+   <label>Kullanıcı adı</label>
+   <input id="username" placeholder="Kullanıcı adın">
+  </div>
+  <div class="form-row">
+   <label>Demo işlem</label>
+   <select id="authMode">
+    <option value="login">Giriş yap</option>
+    <option value="register">Yeni demo profil oluştur</option>
+   </select>
+  </div>
+  <button class="btn primary" style="width:100%" onclick="authenticate()">Devam Et</button>
+  <div id="authError" class="error"></div>
+  <p class="notice">Bu yalnızca tarayıcıda çalışan demo profilidir. Gerçek hesap veya güvenli kimlik doğrulama değildir.</p>
+ </div>
+</div>
+
+<header>
+ <div class="logo">FOX<span>I</span></div>
+ <div class="header-right">
+  <span class="pill">● DEMO</span>
+  <span id="userLabel" class="muted">Misafir</span>
+  <button class="btn secondary" onclick="logout()">Çıkış</button>
+ </div>
+</header>
+
+<main class="container">
+ <div class="welcome">
+  <div>
+   <h1>Genel Bakış</h1>
+   <div class="muted">FOXI dijital varlık simülatörüne hoş geldin.</div>
+  </div>
+  <span class="pill">Piyasa verileri: CoinGecko</span>
+ </div>
+
+ <div class="cards">
+  <div class="card"><small>Sanal toplam bakiye</small><strong id="total">$100,000.00</strong></div>
+  <div class="card"><small>Kullanılabilir USDT</small><strong id="cash">$100,000.00</strong></div>
+  <div class="card"><small>Portföy değeri</small><strong id="portfolio">$0.00</strong></div>
+  <div class="card"><small>Toplam kâr / zarar</small><strong id="profit">$0.00</strong></div>
+ </div>
+
+ <div class="tabs">
+  <button class="tab active" onclick="showTab('market',this)">Piyasalar</button>
+  <button class="tab" onclick="showTab('trade',this)">Al / Sat</button>
+  <button class="tab" onclick="showTab('assets',this)">Portföy</button>
+  <button class="tab" onclick="showTab('history',this)">Geçmiş</button>
+  <button class="tab" onclick="showTab('profile',this)">Profil</button>
+ </div>
+
+ <section id="market">
+  <div class="panel">
+   <div class="panel-title">Kripto Piyasası</div>
+   <input id="search" placeholder="Coin ara..." oninput="renderMarkets()">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>Varlık</th><th>Fiyat</th><th>24 saat</th><th>Piyasa değeri</th><th>İşlem</th></tr></thead>
+     <tbody id="marketRows"><tr><td colspan="5">Piyasa yükleniyor...</td></tr></tbody>
+    </table>
+   </div>
+   <p class="notice" id="marketStatus">Piyasa verileri yükleniyor.</p>
+  </div>
+  <div class="panel">
+   <div class="panel-title">Fiyat Grafiği</div>
+   <select id="chartCoin" onchange="loadChart()"></select>
+   <div id="chartTitle" class="muted" style="margin-top:15px">7 günlük fiyat grafiği</div>
+   <svg id="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+  </div>
+ </section>
+
+ <section id="trade" class="hidden">
+  <div class="trade-grid">
+   <div class="panel">
+    <div class="panel-title">Sanal İşlem Terminali</div>
+    <div class="form-row"><label>Coin seç</label><select id="tradeCoin" onchange="updatePreview()"></select></div>
+    <div class="form-row"><label>İşlem miktarı (USDT)</label><input id="amount" type="number" min="0" placeholder="Örn. 500" oninput="updatePreview()"></div>
+    <div class="form-row"><label>Tahmini coin miktarı</label><strong id="coinAmount">0</strong></div>
+    <div class="form-row"><label>Güncel fiyat</label><strong id="tradePrice">Yükleniyor...</strong></div>
+    <div class="trade-buttons">
+     <button class="btn primary" onclick="trade('buy')">Sanal Al</button>
+     <button class="btn danger" onclick="trade('sell')">Sanal Sat</button>
+    </div>
+    <p class="notice">İşlemler yalnızca sanal bakiyeyi etkiler. Gerçek emir gönderilmez.</p>
+   </div>
+   <div class="panel">
+    <div class="panel-title">İşlem Bilgileri</div>
+    <p class="muted">İşlem türü: <strong style="color:white">Anlık sanal işlem</strong></p>
+    <p class="muted">İşlem ücreti: <strong style="color:white">%0 demo</strong></p>
+    <p class="muted">Hesap para birimi: <strong style="color:white">USDT</strong></p>
+    <p class="muted">Başlangıç bakiyesi: <strong style="color:white">100.000 USDT</strong></p>
+   </div>
+  </div>
+ </section>
+
+ <section id="assets" class="hidden">
+  <div class="panel">
+   <div class="panel-title">Varlıklarım</div>
+   <div class="scroll">
+    <table><thead><tr><th>Coin</th><th>Miktar</th><th>Güncel değer</th><th>Ortalama maliyet</th></tr></thead>
+    <tbody id="assetRows"></tbody></table>
+   </div>
+  </div>
+ </section>
+
+ <section id="history" class="hidden">
+  <div class="panel">
+   <div class="panel-title">İşlem Geçmişi</div>
+   <div class="scroll">
+    <table><thead><tr><th>Tarih</th><th>Coin</th><th>İşlem</th><th>Miktar</th><th>Fiyat</th></tr></thead>
+    <tbody id="historyRows"></tbody></table>
+   </div>
+  </div>
+ </section>
+
+ <section id="profile" class="hidden">
+  <div class="panel">
+   <div class="panel-title">Profilim</div>
+   <p class="muted">Kullanıcı adı</p><h2 id="profileName">-</h2>
+   <p class="muted">Hesap türü: Eğitim / Demo</p>
+   <p class="muted">Sanal başlangıç bakiyesi: 100.000 USDT</p>
+   <button class="btn secondary" onclick="resetAccount()">Demo hesabını sıfırla</button>
+   <p class="notice">Bu profil yalnızca bu tarayıcıda saklanır. Başka cihazlarda görünmez.</p>
+  </div>
+  <div class="panel">
+   <div class="panel-title">Demo Liderlik Tablosu</div>
+   <p class="muted">Bu alan örnek veridir, gerçek kullanıcı sıralaması değildir.</p>
+   <p>🥇 FOXI Demo Trader <strong>+%8.4</strong></p>
+   <p>🥈 Sample User <strong>+%5.2</strong></p>
+   <p>🥉 Test Account <strong>+%2.1</strong></p>
+  </div>
+ </section>
+</main>
+
+<footer>FOXI © 2026 · Eğitim amaçlı sanal kripto simülatörü · Gerçek para işlemi yapılmaz.</footer>
+
+<script>
+const API="https://api.coingecko.com/api/v3";
+const KEY="foxi_demo_account_v1";
+let coins=[];
+let account=null;
+let currentUser="";
+
+const fallback=[
+{id:"bitcoin",symbol:"btc",name:"Bitcoin",current_price:92000,price_change_percentage_24h:1.2,market_cap:1800000000000,image:""},
+{id:"ethereum",symbol:"eth",name:"Ethereum",current_price:3200,price_change_percentage_24h:2.1,market_cap:380000000000,image:""},
+{id:"solana",symbol:"sol",name:"Solana",current_price:180,price_change_percentage_24h:-1.1,market_cap:80000000000,image:""},
+{id:"binancecoin",symbol:"bnb",name:"BNB",current_price:650,price_change_percentage_24h:0.8,market_cap:90000000000,image:""},
+{id:"ripple",symbol:"xrp",name:"XRP",current_price:2.2,price_change_percentage_24h:-0.5,market_cap:120000000000,image:""},
+{id:"dogecoin",symbol:"doge",name:"Dogecoin",current_price:0.3,price_change_percentage_24h:3.4,market_cap:40000000000,image:""}
+];
+
+function authenticate(){
+ const name=document.getElementById("username").value.trim();
+ const mode=document.getElementById("authMode").value;
+ const error=document.getElementById("authError");
+ if(name.length<3){error.textContent="En az 3 karakterli bir kullanıcı adı yaz.";return}
+ let users=JSON.parse(localStorage.getItem("foxi_demo_users")||"[]");
+ let found=users.find(x=>x.toLowerCase()===name.toLowerCase());
+ if(mode==="register"&&found){error.textContent="Bu demo kullanıcı adı zaten var.";return}
+ if(mode==="login"&&!found){error.textContent="Kullanıcı bulunamadı. Önce demo profil oluştur.";return}
+ if(mode==="register"){users.push(name);localStorage.setItem("foxi_demo_users",JSON.stringify(users))}
+ currentUser=name;
+ let saved=localStorage.getItem(KEY+"_"+name);
+ account=saved?JSON.parse(saved):{cash:100000,holdings:{},history:[],costs:{}};
+ save();
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("userLabel").textContent=name;
+ document.getElementById("profileName").textContent=name;
+ renderAll();
+}
+
+function save(){
+ if(currentUser)localStorage.setItem(KEY+"_"+currentUser,JSON.stringify(account));
+}
+function logout(){
+ currentUser="";account=null;
+ document.getElementById("auth").classList.remove("hidden");
+}
+function resetAccount(){
+ if(!confirm("Demo hesabını sıfırlamak istiyor musun?"))return;
+ account={cash:100000,holdings:{},history:[],costs:{}};
+ save();renderAll();
+}
+function money(v){return "$"+Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function number(v){return Number(v||0).toLocaleString("en-US",{maximumFractionDigits:8})}
+function coin(id){return coins.find(c=>c.id===id)}
+async function loadMarkets(){
+ try{
+  const response=await fetch(API+"/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=30&page=1&sparkline=true");
+  if(!response.ok)throw new Error("API");
+  coins=await response.json();
+  document.getElementById("marketStatus").textContent="Güncel piyasa verisi alındı. Son yenileme: "+new Date().toLocaleTimeString("tr-TR");
+ }catch(e){
+  if(!coins.length)coins=fallback;
+  document.getElementById("marketStatus").textContent="Canlı veri şu anda alınamadı. Gösterilen fiyatlar örnek veridir.";
+ }
+ renderAll();
+}
+function renderMarkets(){
+ const q=(document.getElementById("search")?.value||"").toLowerCase();
+ const rows=coins.filter(c=>c.name.toLowerCase().includes(q)||c.symbol.toLowerCase().includes(q));
+ document.getElementById("marketRows").innerHTML=rows.map(c=>`
+ <tr><td><div class="coin">${c.image?`<img src="${c.image}">`:""}<span>${c.name} <small class="muted">${c.symbol.toUpperCase()}</small></span></div></td>
+ <td>${money(c.current_price)}</td>
+ <td class="${(c.price_change_percentage_24h||0)>=0?'green':'red'}">${Number(c.price_change_percentage_24h||0).toFixed(2)}%</td>
+ <td>${money(c.market_cap)}</td>
+ <td><button class="btn secondary" onclick="selectTrade('${c.id}')">İşlem</button></td></tr>`).join("");
+}
+function fillSelectors(){
+ const options=coins.map(c=>`<option value="${c.id}">${c.name} (${c.symbol.toUpperCase()})</option>`).join("");
+ document.getElementById("tradeCoin").innerHTML=options;
+ document.getElementById("chartCoin").innerHTML=options;
+ updatePreview();
+}
+function selectTrade(id){
+ document.getElementById("tradeCoin").value=id;
+ showTab("trade",document.querySelectorAll(".tab")[1]);
+ updatePreview();
+}
+function updatePreview(){
+ const id=document.getElementById("tradeCoin").value;
+ const c=coin(id);
+ if(!c)return;
+ const amount=Number(document.getElementById("amount").value||0);
+ document.getElementById("tradePrice").textContent=money(c.current_price);
+ document.getElementById("coinAmount").textContent=number(amount/c.current_price)+" "+c.symbol.toUpperCase();
+}
+function trade(type){
+ const id=document.getElementById("tradeCoin").value;
+ const c=coin(id);
+ const amount=Number(document.getElementById("amount").value);
+ if(!c||!Number.isFinite(amount)||amount<=0){alert("Geçerli bir miktar gir.");return}
+ const qty=amount/c.current_price;
+ const held=account.holdings[id]||0;
+ if(type==="buy"){
+  if(amount>account.cash){alert("Yetersiz sanal USDT bakiyesi.");return}
+  const oldCost=account.costs[id]||0;
+  account.costs[id]=oldCost+amount;
+  account.cash-=amount;
+  account.holdings[id]=held+qty;
+ }else{
+  if(qty>held){alert("Portföyünde yeterli coin yok.");return}
+  const avg=held?(account.costs[id]||0)/held:0;
+  account.holdings[id]=held-qty;
+  account.costs[id]=Math.max(0,(account.costs[id]||0)-(avg*qty));
+  account.cash+=amount;
+ }
+ account.history.unshift({date:new Date().toLocaleString("tr-TR"),id,name:c.name,symbol:c.symbol,type,amount,price:c.current_price,qty});
+ save();renderAll();
+ alert(type==="buy"?"Sanal alım tamamlandı.":"Sanal satış tamamlandı.");
+}
+function renderAccount(){
+ let value=0,cost=0;
+ Object.entries(account.holdings).forEach(([id,qty])=>{
+  const c=coin(id);if(c){value+=qty*c.current_price;cost+=account.costs[id]||0}
+ });
+ document.getElementById("cash").textContent=money(account.cash);
+ document.getElementById("portfolio").textContent=money(value);
+ document.getElementById("total").textContent=money(account.cash+value);
+ const profit=value-cost;
+ const p=document.getElementById("profit");
+ p.textContent=(profit>=0?"+":"")+money(profit);
+ p.className=profit>=0?"green":"red";
+ document.getElementById("assetRows").innerHTML=Object.entries(account.holdings).filter(([id,q])=>q>0).map(([id,q])=>{
+  const c=coin(id);if(!c)return "";
+  return `<tr><td>${c.name} (${c.symbol.toUpperCase()})</td><td>${number(q)}</td><td>${money(q*c.current_price)}</td><td>${money(q?(account.costs[id]||0)/q:0)}</td></tr>`;
+ }).join("")||'<tr><td colspan="4">Henüz varlığın yok.</td></tr>';
+ document.getElementById("historyRows").innerHTML=account.history.map(h=>`<tr><td>${h.date}</td><td>${h.name}</td><td class="${h.type==="buy"?"green":"red"}">${h.type==="buy"?"ALIM":"SATIŞ"}</td><td>${number(h.qty)} ${h.symbol.toUpperCase()}</td><td>${money(h.price)}</td></tr>`).join("")||'<tr><td colspan="5">Henüz işlem yok.</td></tr>';
+}
+function renderAll(){
+ if(!account)return;
+ renderMarkets();fillSelectors();renderAccount();
+}
+function showTab(id,btn){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ if(id==="market")loadChart();
+}
+async function loadChart(){
+ const id=document.getElementById("chartCoin").value;
+ const c=coin(id);if(!c)return;
+ document.getElementById("chartTitle").textContent=c.name+" · Son 7 gün";
+ const svg=document.getElementById("chart");
+ try{
+  const r=await fetch(API+"/coins/"+id+"/market_chart?vs_currency=usd&days=7");
+  if(!r.ok)throw new Error();
+  const data=await r.json();
+  const vals=data.prices.map(x=>x[1]);
+  const min=Math.min(...vals),max=Math.max(...vals);
+  const points=vals.map((v,i)=>`${i/(vals.length-1)*590+5},${170-(v-min)/(max-min||1)*155}`).join(" ");
+  svg.innerHTML=`<polyline points="${points}" fill="none" stroke="#00d49a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+ }catch(e){
+  svg.innerHTML='<text x="20" y="85" fill="#8290a5">Grafik verisi şu anda alınamıyor.</text>';
+ }
+}
+loadMarkets();
+setInterval(loadMarkets,60000);
+</script>
+</body>
+</html>
