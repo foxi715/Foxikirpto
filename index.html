@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foxi Kripto</title>
+  <style>
+    :root {
+      --bg: #090c14; --card: #111624; --hover: #171e30; --input: #0b0f1a;
+      --border: #1e263d; --text: #f3f5f9; --muted: #8a96b2;
+      --up: #ff7a00; --up-bg: rgba(255, 122, 0, 0.15);
+      --down: #00a3ff; --down-bg: rgba(0, 163, 255, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #111624; border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; position: sticky; top: 0; z-index: 50; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 800; }
+    .logo { width: 36px; height: 36px; background: linear-gradient(135deg, #ff7a00, #ff4500); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; }
+    .brand span { color: var(--up); }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .nav-btn:hover { color: var(--text); background: var(--hover); }
+    .nav-btn.active { background: var(--up-bg); color: var(--up); border-color: rgba(255, 122, 0, 0.4); }
+    .pill { display: flex; align-items: center; gap: 8px; background: var(--input); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #cd7f32; }
+    main { max-width: 1200px; width: 100%; margin: 22px auto; padding: 0 16px; flex: 1; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .title { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .up { color: var(--up); font-weight: 700; }
+    .down { color: var(--down); font-weight: 700; }
+    .b-up { background: var(--up-bg); color: var(--up); padding: 4px 9px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+    .b-down { background: var(--down-bg); color: var(--down); padding: 4px 9px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+    canvas { width: 100%; height: 220px; background: var(--input); border: 1px solid var(--border); border-radius: 8px; display: block; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { color: var(--muted); font-size: 0.8rem; }
+    tr.row { cursor: pointer; }
+    tr.row:hover { background: var(--hover); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab { padding: 9px; border: 1px solid var(--border); background: var(--input); color: var(--muted); border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .tab.buy { background: var(--up); color: #fff; border-color: var(--up); }
+    .tab.sell { background: var(--down); color: #fff; border-color: var(--down); }
+    .fg { margin-bottom: 12px; }
+    .fg label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px; background: var(--input); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.92rem; }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 8px; background: var(--up); color: #fff; font-weight: 700; cursor: pointer; }
+    .btn-blue { background: var(--down); }
+    .ad-box { background: #131b2e; border: 1px dashed #2e3b5e; border-radius: 12px; padding: 15px; }
+    .ad-tag { font-size: 0.7rem; color: var(--muted); background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 4px; display: inline-block; margin-bottom: 6px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat { background: var(--card); border: 1px solid var(--border); padding: 16px; border-radius: 12px; }
+    .bar-bg { width: 100%; height: 11px; background: var(--input); border-radius: 99px; overflow: hidden; margin: 12px 0; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--down), var(--up)); width: 25%; transition: 0.3s; }
+    .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .tier { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .tier.open { border-color: var(--up); }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #171e30; border-left: 4px solid var(--up); color: #fff; padding: 12px 18px; border-radius: 8px; display: none; z-index: 99; }
+    footer { text-align: center; padding: 16px; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="logo">F</div><div>FOXI <span>KRİPTO</span></div></div>
+    <nav>
+      <button class="nav-btn active" onclick="go('market', this)">Piyasalar</button>
+      <button class="nav-btn" onclick="go('wallet', this)">Cüzdanım</button>
+      <button class="nav-btn" onclick="go('ladder', this)">Üyelik Merdiveni</button>
+      <button class="nav-btn" onclick="go('contact', this)">İletişim</button>
+    </nav>
+    <div class="pill"><div class="dot" id="hDot"></div><span id="hRank">Bronz</span><strong class="up" id="hXp">250 XP</strong></div>
+  </header>
+  <main>
+    <section id="p-market" class="panel active">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="title">
+              <div><small style="color:var(--muted)" id="cLbl">FOXI / TRY</small><div style="font-size:1.7rem;font-weight:800" id="cPrc">₺142,80</div></div>
+              <span id="cChg" class="b-up">+6.45% Yükseliş</span>
+            </div>
+            <canvas id="chart" width="650" height="220"></canvas>
+            <small style="color:var(--muted);display:block;margin-top:8px">Göstergeler: <span class="up">● Turuncu (Yükseliş)</span> | <span class="down">● Mavi (Düşüş)</span></small>
+          </div>
+          <div class="card">
+            <div class="title"><span>Canlı Piyasa</span><small style="color:var(--muted)">Grafik için seç</small></div>
+            <table><thead><tr><th>Coin</th><th>Fiyat</th><th>Değişim</th><th>Durum</th></tr></thead><tbody id="mBody"></tbody></table>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="title">Hızlı Al / Sat</div>
+            <div class="tabs">
+              <button class="tab buy" id="tBuy" onclick="setMode('buy')">AL</button>
+              <button class="tab" id="tSell" onclick="setMode('sell')">SAT</button>
+            </div>
+            <div class="fg"><label>Coin</label><select id="cSel" onchange="pickCoin(this.value)"></select></div>
+            <div class="fg"><label>Tutar (TRY)</label><input type="number" id="tAmt" placeholder="1000" /></div>
+            <small style="color:var(--muted);display:block;margin-bottom:10px">Bakiye: <strong style="color:var(--text)" id="qBal">₺25.000,00</strong></small>
+            <button class="btn" id="tBtn" onclick="trade()">FOXI Al (+50 XP)</button>
+          </div>
+          <div class="ad-box">
+            <span class="ad-tag">Sponsorlu Alan</span>
+            <h4 style="margin-bottom:6px">FoxiVault Soğuk Cüzdan</h4>
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px">Varlıklarını çevrimdışı koru. Foxi üyelerine özel %20 indirim kodu: <strong>FOXI20</strong></p>
+            <button class="btn" style="padding:7px;font-size:0.82rem" onclick="toast('Kod kopyalandı: FOXI20')">Kodu Kopyala</button>
+          </div>
+        </div>
+      </div>
+    </section>    <section id="p-wallet" class="panel">
+      <div class="stats">
+        <div class="stat"><small style="color:var(--muted)">Toplam Portföy</small><h3 class="up" id="wTot" style="margin-top:5px">₺25.000,00</h3></div>
+        <div class="stat"><small style="color:var(--muted)">Nakit TRY</small><h3 id="wTry" style="margin-top:5px">₺25.000,00</h3></div>
+        <div class="stat"><small style="color:var(--muted)">Komisyon İndirimi</small><h3 class="down" id="wDisc" style="margin-top:5px">%0 (Bronz)</h3></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="title">TRY Yatır / Çek</div>
+          <div class="fg"><label>Tutar (TRY)</label><input type="number" id="dAmt" placeholder="5000" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button class="btn" onclick="bal('in')">Yatır (+20 XP)</button>
+            <button class="btn btn-blue" onclick="bal('out')">Çek</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="title">Varlıklarım</div>
+          <table><thead><tr><th>Coin</th><th>Miktar</th><th>Değer</th></tr></thead><tbody id="hBody"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="title">İşlem Geçmişi</div>
+        <table><thead><tr><th>İşlem</th><th>Detay</th><th>Tutar</th><th>XP</th></tr></thead><tbody id="logBody"><tr><td><span class="b-up">BONUS</span></td><td>Başlangıç Bakiyesi</td><td>₺25.000,00</td><td class="up">+250 XP</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <section id="p-ladder" class="panel">
+      <div class="card">
+        <div class="title"><span>Foxi Üyelik Merdiveni</span><button class="btn" style="width:auto;padding:8px 14px" onclick="addXp(250,'Günlük Görev')">Günlük XP Al (+250)</button></div>
+        <p style="font-size:0.88rem;color:var(--muted)">İşlem yaptıkça XP kazan, basamakları çık ve komisyon indirimlerini aç.</p>
+        <div class="bar-bg"><div class="bar-fill" id="xpBar"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:var(--muted)">
+          <span>Seviye: <strong class="up" id="lCur">1. Bronz</strong></span>
+          <span id="lTxt">250 / 500 XP</span>
+        </div>
+      </div>
+      <div class="tiers" id="tGrid"></div>
+    </section>
+
+    <section id="p-contact" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="title">İletişim & Destek</div>
+          <form onsubmit="sendMsg(event)">
+            <div class="fg"><label>Ad Soyad</label><input type="text" required placeholder="Adınız" /></div>
+            <div class="fg"><label>E-Posta</label><input type="email" required placeholder="mail@ornek.com" /></div>
+            <div class="fg"><label>Konu</label><select><option>Cüzdan İşlemleri</option><option>Üyelik Merdiveni</option><option>Reklam & İş Birliği</option></select></div>
+            <div class="fg"><label>Mesajınız</label><textarea rows="4" required placeholder="Mesajınızı yazın..."></textarea></div>
+            <button type="submit" class="btn">Gönder</button>
+          </form>
+        </div>
+        <div>
+          <div class="card">
+            <div class="title">Destek Bilgileri</div>
+            <p style="font-size:0.88rem;color:var(--muted);line-height:1.5;margin-bottom:10px">Gümüş ve üzeri basamaktaki üyelerimiz 7/24 öncelikli canlı destek alır.</p>
+            <p style="font-size:0.88rem"><strong>E-Posta:</strong> destek@foxikripto.com</p>
+            <p style="font-size:0.88rem;margin-top:6px"><strong>Reklam:</strong> partner@foxikripto.com</p>
+          </div>
+          <div class="ad-box">
+            <span class="ad-tag">Sponsorlu Alan</span>
+            <h4 style="margin-bottom:6px">Foxi Kripto'da Reklam Verin</h4>
+            <p style="font-size:0.82rem;color:var(--muted)">Düzenli ve kullanıcı dostu reklam alanlarımızda yer almak için iletişim formunu kullanın.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>© 2026 Foxi Kripto — Yükseliş: Turuncu | Düşüş: Mavi</footer>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const coins = [
+      { s: 'FOXI', n: 'Foxi Token', p: 142.8, c: 6.45, h: [120, 125, 123, 130, 135, 139, 142.8] },
+      { s: 'BTC', n: 'Bitcoin', p: 3240500, c: 2.18, h: [3150000, 3170000, 3190000, 3210000, 3240500] },
+      { s: 'ETH', n: 'Ethereum', p: 118400, c: -1.85, h: [122000, 121000, 119800, 119000, 118400] },
+      { s: 'SOL', n: 'Solana', p: 6420, c: 4.9, h: [5950, 6080, 6210, 6340, 6420] }
+    ];
+    const tiers = [
+      { n: 'Bronz', xp: 0, col: '#cd7f32', d: '%0', p: 'Standart erişim & günlük görevler' },
+      { n: 'Demir', xp: 500, col: '#9aa5b1', d: '%10', p: '%10 komisyon indirimi & Demir rozet' },
+      { n: 'Gümüş', xp: 1200, col: '#e2e8f0', d: '%25', p: '%25 indirim & öncelikli destek' },
+      { n: 'Altın', xp: 2500, col: '#f5b942', d: '%40', p: '%40 indirim & ücretsiz TRY çekimi' },
+      { n: 'Elmas Tilki', xp: 5000, col: '#ff7a00', d: '%60', p: '%60 indirim & VIP danışman' }
+    ];
+    let st = { try: 25000, hold: { FOXI: 10 }, xp: 250, sel: coins[0], mode: 'buy' };
+
+    function go(id, btn) {
+      document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+      document.getElementById('p-' + id).classList.add('active');
+      btn.classList.add('active');
+      if (id === 'market') draw();
+    }
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.style.display = 'block';
+      clearTimeout(window.tt); window.tt = setTimeout(() => t.style.display = 'none', 3000);
+    }
+    function renderM() {
+      const tb = document.getElementById('mBody'), sl = document.getElementById('cSel');
+      tb.innerHTML = ''; sl.innerHTML = '';
+      coins.forEach(c => {
+        const up = c.c >= 0;
+        tb.innerHTML += `<tr class="row" onclick="pickCoin('${c.s}')"><td><strong>${c.s}</strong> <small style="color:var(--muted)">${c.n}</small></td><td>₺${c.p.toLocaleString('tr-TR',{minimumFractionDigits:2})}</td><td class="${up?'up':'down'}">${up?'+':''}${c.c.toFixed(2)}%</td><td><span class="${up?'b-up':'b-down'}">${up?'Yükseliş':'Düşüş'}</span></td></tr>`;
+        sl.innerHTML += `<option value="${c.s}" ${c.s===st.sel.s?'selected':''}>${c.s} - ${c.n}</option>`;
+      });
+      const c = st.sel, up = c.c >= 0;
+      document.getElementById('cLbl').textContent = c.s + ' / TRY';
+      document.getElementById('cPrc').textContent = '₺' + c.p.toLocaleString('tr-TR',{minimumFractionDigits:2});
+      const b = document.getElementById('cChg');
+      b.className = up ? 'b-up' : 'b-down';
+      b.textContent = `${up?'+':''}${c.c.toFixed(2)}% ${up?'Yükseliş':'Düşüş'}`;
+      draw();
+    }
+    function pickCoin(s) {
+      st.sel = coins.find(x => x.s === s) || coins[0];
+      renderM(); setMode(st.mode);
+    }
+    function draw() {
+      const cv = document.getElementById('chart'), ctx = cv.getContext('2d'), d = st.sel.h, up = st.sel.c >= 0;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const p = 24, w = cv.width - p * 2, h = cv.height - p * 2, mn = Math.min(...d) * 0.995, mx = Math.max(...d) * 1.005;
+      ctx.beginPath();
+      d.forEach((v, i) => {
+        const x = p + (w / (d.length - 1)) * i, y = p + h - ((v - mn) / (mx - mn)) * h;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = up ? '#ff7a00' : '#00a3ff'; ctx.lineWidth = 3; ctx.stroke();
+    }
+    function setMode(m) {
+      st.mode = m;
+      document.getElementById('tBuy').className = m === 'buy' ? 'tab buy' : 'tab';
+      document.getElementById('tSell').className = m === 'sell' ? 'tab sell' : 'tab';
+      const btn = document.getElementById('tBtn');
+      btn.className = m === 'buy' ? 'btn' : 'btn btn-blue';
+      btn.textContent = `${st.sel.s} ${m === 'buy' ? 'Al' : 'Sat'} (+50 XP)`;
+    }
+    function trade() {
+      const amt = parseFloat(document.getElementById('tAmt').value), c = st.sel;
+      if (!amt || amt <= 0) return toast('Geçerli tutar girin.');
+      const q = amt / c.p;
+      if (st.mode === 'buy') {
+        if (amt > st.try) return toast('Yetersiz TRY bakiyesi!');
+        st.try -= amt; st.hold[c.s] = (st.hold[c.s] || 0) + q;
+        log('ALIM', `${q.toFixed(4)} ${c.s}`, `₺${amt.toLocaleString('tr-TR')}`, '+50 XP');
+      } else {
+        if (q > (st.hold[c.s] || 0)) return toast('Yetersiz coin!');
+        st.hold[c.s] -= q; st.try += amt;
+        log('SATIŞ', `${q.toFixed(4)} ${c.s}`, `₺${amt.toLocaleString('tr-TR')}`, '+50 XP');
+      }
+      document.getElementById('tAmt').value = '';
+      addXp(50, c.s + ' işlemi'); renderW();
+    }
+    function bal(t) {
+      const v = parseFloat(document.getElementById('dAmt').value);
+      if (!v || v <= 0) return toast('Geçerli tutar girin.');
+      if (t === 'in') { st.try += v; log('YATIRMA', 'TRY Bakiye', `₺${v.toLocaleString('tr-TR')}`, '+20 XP'); addXp(20, 'Bakiye yükleme'); }
+      else { if (v > st.try) return toast('Yetersiz bakiye!'); st.try -= v; log('ÇEKİM', 'TRY Çekim', `₺${v.toLocaleString('tr-TR')}`, '0 XP'); toast('Çekim talebi alındı.'); }
+      document.getElementById('dAmt').value = ''; renderW();
+    }
+    function renderW() {
+      let hv = 0; const hb = document.getElementById('hBody'); hb.innerHTML = '';
+      Object.keys(st.hold).forEach(s => {
+        const q = st.hold[s];
+        if (q > 0.0001) {
+          const c = coins.find(x => x.s === s), val = q * (c ? c.p : 0); hv += val;
+          hb.innerHTML += `<tr><td><strong>${s}</strong></td><td>${q.toFixed(4)}</td><td>₺${val.toLocaleString('tr-TR',{minimumFractionDigits:2})}</td></tr>`;
+        }
+      });
+      document.getElementById('wTot').textContent = '₺' + (st.try + hv).toLocaleString('tr-TR',{minimumFractionDigits:2});
+      document.getElementById('wTry').textContent = '₺' + st.try.toLocaleString('tr-TR',{minimumFractionDigits:2});
+      document.getElementById('qBal').textContent = '₺' + st.try.toLocaleString('tr-TR',{minimumFractionDigits:2});
+    }
+    function log(t, d, a, x) {
+      const up = t === 'ALIM' || t === 'YATIRMA';
+      document.getElementById('logBody').insertAdjacentHTML('afterbegin', `<tr><td><span class="${up?'b-up':'b-down'}">${t}</span></td><td>${d}</td><td>${a}</td><td class="up">${x}</td></tr>`);
+    }
+    function addXp(x, r) { st.xp += x; toast(`${r}: +${x} XP!`); renderL(); }
+    function renderL() {
+      let idx = 0; tiers.forEach((t, i) => { if (st.xp >= t.xp) idx = i; });
+      const cur = tiers[idx], nxt = tiers[idx + 1];
+      document.getElementById('hDot').style.background = cur.col;
+      document.getElementById('hRank').textContent = cur.n;
+      document.getElementById('hXp').textContent = st.xp + ' XP';
+      document.getElementById('wDisc').textContent = `${cur.d} (${cur.n})`;
+      document.getElementById('lCur').textContent = `${idx + 1}. ${cur.n}`;
+      document.getElementById('xpBar').style.width = nxt ? Math.min(100, Math.max(8, ((st.xp - cur.xp) / (nxt.xp - cur.xp)) * 100)) + '%' : '100%';
+      document.getElementById('lTxt').textContent = nxt ? `${st.xp} / ${nxt.xp} XP` : `${st.xp} XP (Maksimum)`;
+      const g = document.getElementById('tGrid'); g.innerHTML = '';
+      tiers.forEach((t, i) => {
+        const ok = st.xp >= t.xp;
+        g.innerHTML += `<div class="tier ${ok?'open':''}"><small style="color:${t.col};font-weight:700">${i+1}. Basamak • ${t.xp} XP</small><h3 style="color:${t.col};margin:6px 0">${t.n}</h3><p style="font-size:0.82rem;color:var(--muted)">${t.p}</p><small style="display:block;margin-top:8px;color:${ok?'var(--up)':'var(--muted)'}">${ok?'Açık ✓':'Kilitli'}</small></div>`;
+      });
+    }
+    function sendMsg(e) { e.preventDefault(); toast('Mesajınız destek ekibine iletildi!'); e.target.reset(); }
+    setInterval(() => {
+      coins.forEach(c => {
+        const d = (Math.random() - 0.48) * 0.008;
+        c.p = Math.max(1, c.p * (1 + d)); c.c = +(c.c + d * 100).toFixed(2);
+        c.h.push(c.p); if (c.h.length > 12) c.h.shift();
+      });
+      renderM(); renderW();
+    }, 4500);
+    renderM(); renderW(); renderL();
+  </script>
+</body>
+</html>
